@@ -11,7 +11,22 @@ import { getSupabaseAdminClient } from "@/lib/supabase/server";
 const checkoutRequestSchema = z.object({
   productCode: z.enum(["guide", "charisme"]),
   firstName: z.string().trim().min(2).max(80).optional(),
-  lastName: z.string().trim().min(1).max(80).optional(),
+  lastName: z
+    .string()
+    .trim()
+    .min(2, "Indique ton nom (au moins 2 caractères).")
+    .max(80),
+  phoneNumber: z
+    .string()
+    .trim()
+    .min(6, "Indique un numéro de téléphone valide.")
+    .max(25)
+    .regex(/^[0-9+\s.-]+$/, "Utilise uniquement des chiffres pour ton numéro."),
+  phoneCountryCode: z
+    .string()
+    .trim()
+    .length(2, "Choisis ton pays.")
+    .regex(/^[A-Za-z]{2}$/),
   email: z
     .string()
     .trim()
@@ -59,13 +74,14 @@ export async function POST(request: NextRequest) {
 
   const parsed = checkoutRequestSchema.safeParse(rawBody);
   if (!parsed.success) {
+    const firstErr = Object.values(parsed.error.flatten().fieldErrors).flat()[0];
     return NextResponse.json(
-      { error: "Vérifie ton prénom et ton adresse email." },
+      { error: firstErr || "Vérifie tes informations (nom, prénom, email et téléphone)." },
       { status: 400 },
     );
   }
 
-  const { productCode, lastName } = parsed.data;
+  const { productCode, lastName, phoneNumber, phoneCountryCode } = parsed.data;
   let { firstName, email } = parsed.data;
   let contactId: string | null = null;
   let sessionId: string | null = null;
@@ -130,6 +146,8 @@ export async function POST(request: NextRequest) {
     email,
     firstName,
     lastName,
+    phoneNumber: phoneNumber.replace(/[\s.-]+/g, ""),
+    phoneCountryCode,
     redirectUrl,
   });
 

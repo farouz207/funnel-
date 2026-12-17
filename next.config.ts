@@ -7,7 +7,7 @@ const cspDirectives = [
   `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
   "font-src 'self' data:",
-  "img-src 'self' data: blob: https://i.ytimg.com https://*.chariow.com https://chariow.com",
+  "img-src 'self' data: blob: https://i.ytimg.com https://*.chariow.com https://chariow.com https://*.chariowcdn.com https://chariowcdn.com",
   "frame-src 'self' https://www.youtube-nocookie.com",
   "connect-src 'self'",
   "object-src 'none'",
@@ -28,6 +28,14 @@ const nextConfig: NextConfig = {
       {
         protocol: "https",
         hostname: "chariow.com",
+      },
+      {
+        protocol: "https",
+        hostname: "**.chariowcdn.com",
+      },
+      {
+        protocol: "https",
+        hostname: "chariowcdn.com",
       },
     ],
   },

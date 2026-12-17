@@ -88,6 +88,9 @@ describe("Chariow API routes", () => {
       body: JSON.stringify({
         productCode: "guide",
         firstName: "Amina",
+        lastName: "Diallo",
+        phoneNumber: "0102030405",
+        phoneCountryCode: "CI",
         email: "amina@example.com",
       }),
     });

@@ -12,7 +12,7 @@ interface ChariowPulsePayload {
   data?: {
     id?: string;
     status?: string;
-    amount?: number;
+    amount?: number | { value?: number; currency?: string };
     currency?: string;
     customer?: {
       email?: string;
@@ -76,15 +76,25 @@ export async function POST(request: NextRequest) {
 
   try {
     const supabase = getSupabaseAdminClient();
+    const amountMinor =
+      typeof sale.amount === "number"
+        ? Math.round(sale.amount)
+        : typeof sale.amount?.value === "number"
+          ? Math.round(sale.amount.value)
+          : 0;
+    const currency =
+      (typeof sale.amount === "object" && sale.amount?.currency) ||
+      sale.currency ||
+      "XOF";
+
     const { error } = await supabase.rpc("record_chariow_order_event", {
       p_email_normalized: normalizeEmail(sale.customer.email),
       p_first_name: sale.customer.first_name || "Client Bloom",
       p_external_order_id: sale.id,
       p_product_code: productCode,
       p_external_product_id: sale.product.id,
-      p_amount_minor:
-        typeof sale.amount === "number" ? Math.round(sale.amount) : 0,
-      p_currency: sale.currency || "XOF",
+      p_amount_minor: amountMinor,
+      p_currency: currency,
       p_order_status: orderStatus,
       p_event_type: eventType,
       p_external_event_id: externalEventId,

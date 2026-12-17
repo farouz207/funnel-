@@ -5,6 +5,15 @@ import {
   resolveOfferCodeByProductId,
   type OfferCode,
 } from "@/lib/bloom/offers";
+import {
+  buildEmpatheticMessage,
+  type EmpatheticMessage,
+} from "@/lib/bloom/personalization";
+import type {
+  DifficultyId,
+  GoalId,
+  SituationId,
+} from "@/lib/bloom/questionnaire";
 import { verifySessionToken } from "@/lib/bloom/session-token";
 import { normalizeEmail } from "@/lib/bloom/validation";
 import { getChariowSale } from "@/lib/chariow/client";
@@ -52,6 +61,33 @@ export async function getSessionContactProfile(): Promise<SessionContactProfile 
       firstName: data.first_name,
       email: data.email_normalized,
     };
+  } catch {
+    return null;
+  }
+}
+
+export async function getLatestEmpatheticMessageForSession(): Promise<EmpatheticMessage | null> {
+  const profile = await getSessionContactProfile();
+  if (!profile) return null;
+
+  try {
+    const supabase = getSupabaseAdminClient();
+    const { data, error } = await supabase
+      .from("questionnaire_responses")
+      .select("difficulties, situations, primary_goal")
+      .eq("contact_id", profile.contactId)
+      .order("submitted_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
+    if (error || !data) return null;
+
+    return buildEmpatheticMessage({
+      firstName: profile.firstName,
+      difficulties: (data.difficulties || []) as DifficultyId[],
+      situations: (data.situations || []) as SituationId[],
+      primaryGoal: data.primary_goal as GoalId,
+    });
   } catch {
     return null;
   }

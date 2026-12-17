@@ -20,10 +20,10 @@ export default function WebinairePage() {
             Bloom
           </span>
           <Link
-            href="/parcours"
+            href="/parcours/resultat"
             className="text-xs text-[#F3EFE6]/60 underline decoration-[#D8CFC0]/25 underline-offset-4 transition-colors hover:text-[#F3EFE6]"
           >
-            Revenir au parcours
+            Revenir à mon espace
           </Link>
         </header>
 

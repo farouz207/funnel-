@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ParcoursFlow } from "@/components/funnel/parcours-flow";
+import { WelcomePageClient } from "@/components/funnel/steps/welcome-page-client";
 
 export const metadata: Metadata = {
   title: "Parcours personnel",
@@ -8,5 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function ParcoursPage() {
-  return <ParcoursFlow />;
+  return <WelcomePageClient />;
 }

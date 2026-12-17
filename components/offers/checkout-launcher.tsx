@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
+import { loadFunnelDraft, useIsClientHydrated } from "@/lib/bloom/funnel-storage";
 import type { OfferCode } from "@/lib/bloom/offers";
 
 interface CheckoutLauncherProps {
@@ -11,6 +12,86 @@ interface CheckoutLauncherProps {
   variant?: "light" | "dark";
 }
 
+interface CheckoutDraft {
+  lastName: string;
+  phoneCountryCode: string;
+  phoneNumber: string;
+}
+
+const INITIAL_CHECKOUT_DRAFT: CheckoutDraft = {
+  lastName: "",
+  phoneCountryCode: "BJ",
+  phoneNumber: "",
+};
+
+const CHECKOUT_DRAFT_KEY = "bloom_checkout_draft_v1";
+const CHECKOUT_EVENT = "bloom-checkout-draft-change";
+
+let cachedCheckoutRaw: string | null = null;
+let cachedCheckoutParsed: CheckoutDraft = INITIAL_CHECKOUT_DRAFT;
+
+function loadCheckoutDraft(): CheckoutDraft {
+  if (typeof window === "undefined") return INITIAL_CHECKOUT_DRAFT;
+  try {
+    const raw = window.sessionStorage.getItem(CHECKOUT_DRAFT_KEY);
+    if (raw === cachedCheckoutRaw) return cachedCheckoutParsed;
+    cachedCheckoutRaw = raw;
+    if (!raw) {
+      cachedCheckoutParsed = INITIAL_CHECKOUT_DRAFT;
+      return cachedCheckoutParsed;
+    }
+    const parsed = JSON.parse(raw) as Partial<CheckoutDraft>;
+    cachedCheckoutParsed = { ...INITIAL_CHECKOUT_DRAFT, ...parsed };
+    return cachedCheckoutParsed;
+  } catch {
+    return INITIAL_CHECKOUT_DRAFT;
+  }
+}
+
+function saveCheckoutDraft(next: CheckoutDraft): void {
+  if (typeof window === "undefined") return;
+  try {
+    const serialized = JSON.stringify(next);
+    cachedCheckoutRaw = serialized;
+    cachedCheckoutParsed = next;
+    window.sessionStorage.setItem(CHECKOUT_DRAFT_KEY, serialized);
+    window.dispatchEvent(new Event(CHECKOUT_EVENT));
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function subscribeCheckoutDraft(callback: () => void): () => void {
+  if (typeof window === "undefined") return () => {};
+  window.addEventListener(CHECKOUT_EVENT, callback);
+  window.addEventListener("storage", callback);
+  return () => {
+    window.removeEventListener(CHECKOUT_EVENT, callback);
+    window.removeEventListener("storage", callback);
+  };
+}
+
+const COUNTRY_OPTIONS = [
+  { code: "BJ", label: "Bénin (+229)", placeholder: "01 97 00 00 00" },
+  { code: "CI", label: "Côte d’Ivoire (+225)", placeholder: "01 02 03 04 05" },
+  { code: "SN", label: "Sénégal (+221)", placeholder: "77 000 00 00" },
+  { code: "TG", label: "Togo (+228)", placeholder: "90 00 00 00" },
+  { code: "ML", label: "Mali (+223)", placeholder: "70 00 00 00" },
+  { code: "BF", label: "Burkina Faso (+226)", placeholder: "70 00 00 00" },
+  { code: "NE", label: "Niger (+227)", placeholder: "90 00 00 00" },
+  { code: "GN", label: "Guinée (+224)", placeholder: "620 00 00 00" },
+  { code: "CM", label: "Cameroun (+237)", placeholder: "6 70 00 00 00" },
+  { code: "GA", label: "Gabon (+241)", placeholder: "07 00 00 00" },
+  { code: "CG", label: "Congo (+242)", placeholder: "06 000 00 00" },
+  { code: "CD", label: "RD Congo (+243)", placeholder: "81 000 00 00" },
+  { code: "FR", label: "France (+33)", placeholder: "06 12 34 56 78" },
+  { code: "BE", label: "Belgique (+32)", placeholder: "0470 00 00 00" },
+  { code: "CH", label: "Suisse (+41)", placeholder: "079 000 00 00" },
+  { code: "CA", label: "Canada (+1)", placeholder: "514 000 0000" },
+  { code: "MA", label: "Maroc (+212)", placeholder: "06 00 00 00 00" },
+  { code: "TN", label: "Tunisie (+216)", placeholder: "20 000 000" },
+] as const;
+
 export function CheckoutLauncher({
   productCode,
   ctaLabel,
@@ -18,16 +99,34 @@ export function CheckoutLauncher({
   initialEmail = "",
   variant = "light",
 }: CheckoutLauncherProps) {
-  const hasKnownIdentity = Boolean(initialFirstName && initialEmail);
-
-  const [firstName, setFirstName] = useState(initialFirstName);
-  const [lastName, setLastName] = useState("");
-  const [email, setEmail] = useState(initialEmail);
-  const [showIdentityFields, setShowIdentityFields] = useState(
-    !hasKnownIdentity,
+  const hydrated = useIsClientHydrated();
+  const checkoutDraft = useSyncExternalStore(
+    subscribeCheckoutDraft,
+    loadCheckoutDraft,
+    () => INITIAL_CHECKOUT_DRAFT,
   );
+
+  const funnelFallback = hydrated ? loadFunnelDraft() : null;
+  const resolvedInitialFirstName =
+    initialFirstName || funnelFallback?.firstName || "";
+  const resolvedInitialEmail = initialEmail || funnelFallback?.email || "";
+  const hasKnownIdentity = Boolean(
+    resolvedInitialFirstName && resolvedInitialEmail,
+  );
+
+  const [customFirstName, setCustomFirstName] = useState<string | null>(null);
+  const [customEmail, setCustomEmail] = useState<string | null>(null);
+  const [editingIdentity, setEditingIdentity] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const firstName = customFirstName ?? resolvedInitialFirstName;
+  const email = customEmail ?? resolvedInitialEmail;
+  const showIdentityFields = !hasKnownIdentity || editingIdentity;
+
+  const activeCountry =
+    COUNTRY_OPTIONS.find((c) => c.code === checkoutDraft.phoneCountryCode) ||
+    COUNTRY_OPTIONS[0];
 
   const isDark = variant === "dark";
   const borderClass = isDark ? "border-[#D8CFC0]/25" : "border-[#D8CFC0]";
@@ -35,12 +134,27 @@ export function CheckoutLauncher({
   const inputClass = isDark
     ? "border-[#D8CFC0]/25 text-[#F3EFE6] placeholder:text-[#F3EFE6]/35 focus:border-[#D9805F]"
     : "border-[#D8CFC0] text-[#1C1A17] placeholder:text-[#1C1A17]/35 focus:border-[#B84A2E]";
+  const selectBgClass = isDark ? "bg-[#1C1A17]" : "bg-[#F3EFE6]";
 
   async function handleCheckout(e: React.FormEvent) {
     e.preventDefault();
     if (isLoading) return;
 
     setError(null);
+
+    if (checkoutDraft.lastName.trim().length < 2) {
+      setError("Indique ton nom de famille pour accéder au paiement.");
+      return;
+    }
+
+    const cleanedPhone = checkoutDraft.phoneNumber.replace(/[\s.-]+/g, "");
+    if (!/^[0-9+]{6,18}$/.test(cleanedPhone)) {
+      setError(
+        "Indique un numéro de téléphone valide (chiffres uniquement, sans indicatif).",
+      );
+      return;
+    }
+
     setIsLoading(true);
 
     try {
@@ -50,7 +164,9 @@ export function CheckoutLauncher({
         body: JSON.stringify({
           productCode,
           firstName: firstName.trim() || undefined,
-          lastName: lastName.trim() || undefined,
+          lastName: checkoutDraft.lastName.trim(),
+          phoneNumber: cleanedPhone,
+          phoneCountryCode: checkoutDraft.phoneCountryCode,
           email: email.trim() || undefined,
         }),
       });
@@ -78,7 +194,7 @@ export function CheckoutLauncher({
 
   return (
     <form onSubmit={handleCheckout} className="space-y-5">
-      {hasKnownIdentity && !showIdentityFields ? (
+      {hasKnownIdentity && !showIdentityFields && (
         <div
           className={`flex flex-wrap items-center justify-between gap-2 border-y ${borderClass} py-3 text-xs ${
             isDark ? "text-[#F3EFE6]/70" : "text-[#1C1A17]/70"
@@ -93,72 +209,131 @@ export function CheckoutLauncher({
           </span>
           <button
             type="button"
-            onClick={() => setShowIdentityFields(true)}
+            onClick={() => setEditingIdentity(true)}
             className="cursor-pointer underline underline-offset-4 hover:text-[#B84A2E]"
           >
             Modifier
           </button>
         </div>
-      ) : (
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-          <div className="space-y-1.5">
-            <label
-              htmlFor={`checkout-firstname-${productCode}`}
-              className={`block text-xs font-medium ${labelClass}`}
-            >
-              Prénom *
-            </label>
-            <input
-              id={`checkout-firstname-${productCode}`}
-              type="text"
-              required
-              maxLength={80}
-              value={firstName}
-              onChange={(e) => setFirstName(e.target.value)}
-              placeholder="Ton prénom"
-              className={`w-full border-b bg-transparent py-2.5 text-sm focus:outline-none ${inputClass}`}
-            />
-          </div>
-
-          <div className="space-y-1.5">
-            <label
-              htmlFor={`checkout-lastname-${productCode}`}
-              className={`block text-xs font-medium ${labelClass}`}
-            >
-              Nom{" "}
-              <span className="font-normal opacity-60">(recommandé)</span>
-            </label>
-            <input
-              id={`checkout-lastname-${productCode}`}
-              type="text"
-              maxLength={80}
-              value={lastName}
-              onChange={(e) => setLastName(e.target.value)}
-              placeholder="Ton nom"
-              className={`w-full border-b bg-transparent py-2.5 text-sm focus:outline-none ${inputClass}`}
-            />
-          </div>
-
-          <div className="space-y-1.5 sm:col-span-2">
-            <label
-              htmlFor={`checkout-email-${productCode}`}
-              className={`block text-xs font-medium ${labelClass}`}
-            >
-              Email de réception *
-            </label>
-            <input
-              id={`checkout-email-${productCode}`}
-              type="email"
-              required
-              maxLength={254}
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="nom@exemple.com"
-              className={`w-full border-b bg-transparent py-2.5 text-sm focus:outline-none ${inputClass}`}
-            />
-          </div>
-        </div>
       )}
+
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+        {showIdentityFields && (
+          <>
+            <div className="space-y-1.5">
+              <label
+                htmlFor={`checkout-firstname-${productCode}`}
+                className={`block text-xs font-medium ${labelClass}`}
+              >
+                Prénom *
+              </label>
+              <input
+                id={`checkout-firstname-${productCode}`}
+                type="text"
+                required
+                maxLength={80}
+                value={firstName}
+                onChange={(e) => setCustomFirstName(e.target.value)}
+                placeholder="Ton prénom"
+                className={`w-full border-b bg-transparent py-2.5 text-sm focus:outline-none ${inputClass}`}
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label
+                htmlFor={`checkout-email-${productCode}`}
+                className={`block text-xs font-medium ${labelClass}`}
+              >
+                Email de réception *
+              </label>
+              <input
+                id={`checkout-email-${productCode}`}
+                type="email"
+                required
+                maxLength={254}
+                value={email}
+                onChange={(e) => setCustomEmail(e.target.value)}
+                placeholder="nom@exemple.com"
+                className={`w-full border-b bg-transparent py-2.5 text-sm focus:outline-none ${inputClass}`}
+              />
+            </div>
+          </>
+        )}
+
+        <div className="space-y-1.5 sm:col-span-2">
+          <label
+            htmlFor={`checkout-lastname-${productCode}`}
+            className={`block text-xs font-medium ${labelClass}`}
+          >
+            Nom *
+          </label>
+          <input
+            id={`checkout-lastname-${productCode}`}
+            type="text"
+            required
+            maxLength={80}
+            value={checkoutDraft.lastName}
+            onChange={(e) =>
+              saveCheckoutDraft({
+                ...checkoutDraft,
+                lastName: e.target.value,
+              })
+            }
+            placeholder="Ton nom de famille"
+            className={`w-full border-b bg-transparent py-2.5 text-sm focus:outline-none ${inputClass}`}
+          />
+        </div>
+
+        <div className="space-y-1.5">
+          <label
+            htmlFor={`checkout-country-${productCode}`}
+            className={`block text-xs font-medium ${labelClass}`}
+          >
+            Pays *
+          </label>
+          <select
+            id={`checkout-country-${productCode}`}
+            value={checkoutDraft.phoneCountryCode}
+            onChange={(e) =>
+              saveCheckoutDraft({
+                ...checkoutDraft,
+                phoneCountryCode: e.target.value,
+              })
+            }
+            className={`w-full border-b py-2.5 text-sm focus:outline-none ${selectBgClass} ${inputClass}`}
+          >
+            {COUNTRY_OPTIONS.map((country) => (
+              <option key={country.code} value={country.code}>
+                {country.label}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="space-y-1.5">
+          <label
+            htmlFor={`checkout-phone-${productCode}`}
+            className={`block text-xs font-medium ${labelClass}`}
+          >
+            Téléphone (sans indicatif) *
+          </label>
+          <input
+            id={`checkout-phone-${productCode}`}
+            type="tel"
+            required
+            maxLength={25}
+            value={checkoutDraft.phoneNumber}
+            onChange={(e) =>
+              saveCheckoutDraft({
+                ...checkoutDraft,
+                phoneNumber: e.target.value,
+              })
+            }
+            placeholder={activeCountry.placeholder}
+            className={`w-full border-b bg-transparent py-2.5 text-sm focus:outline-none ${inputClass}`}
+          />
+        </div>
+      </div>
 
       {error && (
         <p

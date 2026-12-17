@@ -103,7 +103,9 @@ export async function createChariowCheckout(params: {
   productId: string;
   email: string;
   firstName: string;
-  lastName?: string;
+  lastName: string;
+  phoneNumber: string;
+  phoneCountryCode: string;
   redirectUrl: string;
 }): Promise<
   | { ok: true; data: ChariowCheckoutResult }
@@ -119,16 +121,17 @@ export async function createChariowCheckout(params: {
   }
 
   try {
-    const body: Record<string, unknown> = {
+    const body = {
       product_id: params.productId,
       email: params.email,
-      first_name: params.firstName,
+      first_name: params.firstName.trim(),
+      last_name: params.lastName.trim(),
+      phone: {
+        number: params.phoneNumber.trim(),
+        country_code: params.phoneCountryCode.trim().toUpperCase(),
+      },
       redirect_url: params.redirectUrl,
     };
-
-    if (params.lastName && params.lastName.trim().length > 0) {
-      body.last_name = params.lastName.trim();
-    }
 
     const res = await fetch(`${CHARIOW_API_BASE}/checkout`, {
       method: "POST",
@@ -141,26 +144,56 @@ export async function createChariowCheckout(params: {
       cache: "no-store",
     });
 
-    const raw = (await res.json().catch(() => null)) as unknown;
+    const raw = (await res.json().catch(() => null)) as {
+      message?: string;
+      errors?: Record<string, string[]>;
+    } | null;
+
     if (!res.ok) {
       console.error("[bloom][chariow-checkout] Upstream error", {
         status: res.status,
+        message: raw?.message ?? null,
       });
+
+      if (res.status === 400 || res.status === 422) {
+        const msg = (raw?.message || "").toLowerCase();
+        if (msg.includes("phone")) {
+          const hint =
+            params.phoneCountryCode.toUpperCase() === "BJ"
+              ? " Au Bénin, utilise le format à 10 chiffres (ex. 0197000000) sans +229."
+              : " Saisis le numéro local sans l’indicatif du pays.";
+          return {
+            ok: false,
+            status: 400,
+            message: `Numéro de téléphone invalide pour le pays choisi.${hint}`,
+          };
+        }
+        return {
+          ok: false,
+          status: 400,
+          message:
+            raw?.message ||
+            "Vérifie tes coordonnées (nom, prénom, email et téléphone) avant de continuer.",
+        };
+      }
+
       return {
         ok: false,
         status: 502,
-        message: "Impossible d’initialiser le paiement Chariow pour le moment.",
+        message: `Impossible d’initialiser le paiement Chariow (code ${res.status}).`,
       };
     }
 
     const data = unwrapData<{
       checkout_url?: string;
       step?: string;
+      payment?: { checkout_url?: string };
+      purchase?: { id?: string };
       sale?: { id?: string };
       sale_id?: string;
     }>(raw);
 
-    const checkoutUrl = data?.checkout_url;
+    const checkoutUrl = data?.payment?.checkout_url || data?.checkout_url;
     if (!checkoutUrl) {
       return {
         ok: false,
@@ -174,7 +207,8 @@ export async function createChariowCheckout(params: {
       data: {
         checkoutUrl,
         step: data?.step || "payment",
-        saleId: data?.sale?.id || data?.sale_id || null,
+        saleId:
+          data?.purchase?.id || data?.sale?.id || data?.sale_id || null,
       },
     };
   } catch {
@@ -210,7 +244,7 @@ export async function getChariowSale(
     const sale = unwrapData<{
       id?: string;
       status?: string;
-      amount?: number;
+      amount?: number | { value?: number; currency?: string };
       currency?: string;
       customer?: { email?: string; first_name?: string };
       product?: { id?: string };
@@ -218,11 +252,22 @@ export async function getChariowSale(
 
     if (!sale?.id) return null;
 
+    const amountValue =
+      typeof sale.amount === "number"
+        ? sale.amount
+        : typeof sale.amount?.value === "number"
+          ? sale.amount.value
+          : 0;
+    const currencyValue =
+      typeof sale.amount === "object" && sale.amount?.currency
+        ? sale.amount.currency
+        : sale.currency || "XOF";
+
     return {
       id: sale.id,
       status: sale.status || "pending",
-      amount: typeof sale.amount === "number" ? sale.amount : 0,
-      currency: sale.currency || "XOF",
+      amount: amountValue,
+      currency: currencyValue,
       customerEmail: sale.customer?.email ?? null,
       customerFirstName: sale.customer?.first_name ?? null,
       productId: sale.product?.id ?? null,
