@@ -1,0 +1,114 @@
+import { NextResponse, type NextRequest } from "next/server";
+import { resolveOfferCodeByProductId } from "@/lib/bloom/offers";
+import { normalizeEmail } from "@/lib/bloom/validation";
+import {
+  normalizeChariowSaleStatus,
+  verifyChariowWebhookSignature,
+} from "@/lib/chariow/webhook";
+import { getSupabaseAdminClient } from "@/lib/supabase/server";
+
+interface ChariowPulsePayload {
+  event?: string;
+  data?: {
+    id?: string;
+    status?: string;
+    amount?: number;
+    currency?: string;
+    customer?: {
+      email?: string;
+      first_name?: string;
+    };
+    product?: {
+      id?: string;
+    };
+  };
+}
+
+export async function POST(request: NextRequest) {
+  const webhookSecret = process.env.CHARIOW_WEBHOOK_SECRET;
+  if (!webhookSecret) {
+    console.error("[bloom][chariow-webhook] CHARIOW_WEBHOOK_SECRET missing");
+    return NextResponse.json(
+      { error: "Webhook non configuré." },
+      { status: 503 },
+    );
+  }
+
+  const rawBody = await request.text();
+  const signature = request.headers.get("x-chariow-signature");
+
+  if (!verifyChariowWebhookSignature(rawBody, signature, webhookSecret)) {
+    return NextResponse.json(
+      { error: "Signature invalide." },
+      { status: 403 },
+    );
+  }
+
+  let payload: ChariowPulsePayload;
+  try {
+    payload = JSON.parse(rawBody) as ChariowPulsePayload;
+  } catch {
+    return NextResponse.json({ error: "Payload invalide." }, { status: 400 });
+  }
+
+  const deliveryId = request.headers.get("x-pulse-delivery-id");
+  const pulseEvent =
+    request.headers.get("x-pulse-event") || payload.event || "";
+  const sale = payload.data;
+
+  if (!sale?.id || !sale.customer?.email || !sale.product?.id) {
+    return NextResponse.json({ received: true, ignored: true }, { status: 200 });
+  }
+
+  const productCode = resolveOfferCodeByProductId(sale.product.id);
+  if (!productCode) {
+    return NextResponse.json({ received: true, ignored: true }, { status: 200 });
+  }
+
+  const { orderStatus, eventType } = normalizeChariowSaleStatus(
+    pulseEvent,
+    sale.status,
+  );
+
+  const externalEventId = deliveryId
+    ? `chariow_pulse:${deliveryId}`
+    : `chariow_pulse:${sale.id}:${eventType}`;
+
+  try {
+    const supabase = getSupabaseAdminClient();
+    const { error } = await supabase.rpc("record_chariow_order_event", {
+      p_email_normalized: normalizeEmail(sale.customer.email),
+      p_first_name: sale.customer.first_name || "Client Bloom",
+      p_external_order_id: sale.id,
+      p_product_code: productCode,
+      p_external_product_id: sale.product.id,
+      p_amount_minor:
+        typeof sale.amount === "number" ? Math.round(sale.amount) : 0,
+      p_currency: sale.currency || "XOF",
+      p_order_status: orderStatus,
+      p_event_type: eventType,
+      p_external_event_id: externalEventId,
+      p_metadata: {
+        pulse_event: pulseEvent,
+        pulse_id: request.headers.get("x-pulse-id"),
+      },
+    });
+
+    if (error) {
+      console.error("[bloom][chariow-webhook] Supabase RPC error", {
+        code: error.code,
+      });
+      return NextResponse.json(
+        { error: "Erreur d’enregistrement." },
+        { status: 500 },
+      );
+    }
+
+    return NextResponse.json({ received: true }, { status: 200 });
+  } catch {
+    return NextResponse.json(
+      { error: "Service indisponible." },
+      { status: 503 },
+    );
+  }
+}

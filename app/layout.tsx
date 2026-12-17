@@ -1,0 +1,52 @@
+import type { Metadata, Viewport } from "next";
+import { DM_Sans, Fraunces } from "next/font/google";
+import type { ReactNode } from "react";
+import { MotionProvider } from "@/components/motion-provider";
+import "./globals.css";
+
+const fraunces = Fraunces({
+  subsets: ["latin"],
+  style: ["normal", "italic"],
+  variable: "--font-fraunces",
+  display: "swap",
+});
+
+const dmSans = DM_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  variable: "--font-dm-sans",
+  display: "swap",
+});
+
+export const metadata: Metadata = {
+  title: {
+    default: "Bloom — Mieux te comprendre pour t’exprimer avec confiance",
+    template: "%s — Bloom",
+  },
+  description:
+    "Un parcours personnel pour identifier ce qui freine ton expression et poser les bases d’une confiance plus solide.",
+  robots: {
+    index: true,
+    follow: true,
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#F3EFE6",
+  width: "device-width",
+  initialScale: 1,
+};
+
+export default function RootLayout({ children }: { children: ReactNode }) {
+  return (
+    <html
+      lang="fr"
+      className={`${fraunces.variable} ${dmSans.variable}`}
+      suppressHydrationWarning
+    >
+      <body className="font-sans bg-[#F3EFE6] text-[#1C1A17] antialiased">
+        <MotionProvider>{children}</MotionProvider>
+      </body>
+    </html>
+  );
+}
