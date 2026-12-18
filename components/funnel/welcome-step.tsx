@@ -1,5 +1,6 @@
 "use client";
 
+import { motion } from "motion/react";
 import Link from "next/link";
 import { useState } from "react";
 import { FIRST_NAME_MAX_LENGTH } from "@/lib/bloom/questionnaire";
@@ -50,25 +51,36 @@ export function WelcomeStep({ values, onChange, onNext }: WelcomeStepProps) {
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="space-y-10">
-      <header className="space-y-5">
-        <p className="text-xs font-medium uppercase tracking-[0.22em] text-[#1C1A17]/60">
-          Bloom — Parcours personnel
+    <form onSubmit={handleSubmit} noValidate className="space-y-6 sm:space-y-9">
+      <motion.header
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
+        className="space-y-3 sm:space-y-4"
+      >
+        <p className="text-xs font-medium uppercase tracking-[0.2em] text-[#B84A2E]">
+          3 questions · Moins de 2 minutes
         </p>
-        <h1 className="font-serif text-3xl leading-[1.14] tracking-[-0.015em] text-[#1C1A17] sm:text-[2.65rem]">
+        <h1 className="font-serif text-[1.75rem] leading-[1.12] tracking-[-0.015em] text-[#1C1A17] sm:text-[2.75rem]">
           Et si tu commençais par{" "}
           <em className="italic font-normal text-[#B84A2E]">
             mieux te comprendre
           </em>{" "}
           ?
         </h1>
-        <p className="max-w-xl text-base leading-relaxed text-[#1C1A17]/80 sm:text-[1.0625rem]">
-          Nous aimerions comprendre ce que tu traverses actuellement pour te
-          présenter des pistes qui pourraient réellement t’aider.
+        <p className="max-w-xl text-[0.9375rem] leading-relaxed text-[#1C1A17]/80 sm:text-[1.0625rem]">
+          Dis-nous en quelques mots ce que tu traverses aujourd’hui. À l’issue
+          des 3 questions, tu découvriras ton bilan personnalisé puis notre
+          présentation vidéo.
         </p>
-      </header>
+      </motion.header>
 
-      <div className="space-y-7 pt-2">
+      <motion.div
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.38, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+        className="space-y-5 border-t border-[#D8CFC0] pt-5 sm:space-y-6 sm:pt-7"
+      >
         {/* Prénom */}
         <div className="space-y-2">
           <label
@@ -160,10 +172,15 @@ export function WelcomeStep({ values, onChange, onNext }: WelcomeStepProps) {
             onChange={(e) => onChange({ ...values, website: e.target.value })}
           />
         </div>
-      </div>
+      </motion.div>
 
       {/* Consentement marketing séparé & facultatif */}
-      <div className="space-y-4 border-t border-[#D8CFC0] pt-6">
+      <motion.div
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.38, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
+        className="space-y-4 border-t border-[#D8CFC0] pt-6"
+      >
         <label className="flex cursor-pointer items-start gap-3.5 text-sm leading-relaxed text-[#1C1A17]/85">
           <input
             type="checkbox"
@@ -180,9 +197,7 @@ export function WelcomeStep({ values, onChange, onNext }: WelcomeStepProps) {
         </label>
 
         <p className="text-xs leading-relaxed text-[#1C1A17]/60">
-          Tes réponses servent uniquement à personnaliser la suite de ton
-          parcours. Elles restent confidentielles et conservées pour la durée
-          nécessaire à ton suivi.{" "}
+          Tes réponses restent strictement confidentielles.{" "}
           <Link
             href="/confidentialite"
             className="underline decoration-[#D8CFC0] underline-offset-4 transition-colors hover:text-[#B84A2E] hover:decoration-[#B84A2E]"
@@ -191,17 +206,25 @@ export function WelcomeStep({ values, onChange, onNext }: WelcomeStepProps) {
           </Link>
           .
         </p>
-      </div>
+      </motion.div>
 
-      <div className="pt-2">
-        <button
+      <motion.div
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.38, delay: 0.22, ease: [0.22, 1, 0.36, 1] }}
+        className="pt-1"
+      >
+        <motion.button
           type="submit"
-          className="inline-flex min-h-[48px] w-full cursor-pointer items-center justify-center gap-3 bg-[#1C1A17] px-8 py-3.5 text-sm font-medium tracking-wide text-[#F3EFE6] transition-colors hover:bg-[#B84A2E] sm:w-auto"
+          whileHover={{ y: -1 }}
+          whileTap={{ scale: 0.985 }}
+          transition={{ duration: 0.18 }}
+          className="inline-flex min-h-[52px] w-full cursor-pointer items-center justify-center gap-3 rounded-full bg-[#1C1A17] px-9 py-3.5 text-sm font-medium tracking-wide text-[#F3EFE6] transition-colors hover:bg-[#B84A2E] sm:w-auto"
         >
-          <span>Commençons</span>
+          <span>Commencer le parcours</span>
           <span aria-hidden="true">→</span>
-        </button>
-      </div>
+        </motion.button>
+      </motion.div>
     </form>
   );
 }

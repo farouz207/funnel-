@@ -148,7 +148,7 @@ export function PrivacyRequestForm() {
       <button
         type="submit"
         disabled={status === "submitting"}
-        className="inline-flex min-h-[46px] cursor-pointer items-center justify-center bg-[#1C1A17] px-7 py-3 text-sm font-medium text-[#F3EFE6] transition-colors hover:bg-[#B84A2E] disabled:opacity-65"
+        className="inline-flex min-h-[48px] cursor-pointer items-center justify-center rounded-full bg-[#1C1A17] px-8 py-3 text-sm font-medium text-[#F3EFE6] transition-colors hover:bg-[#B84A2E] disabled:opacity-65"
       >
         {status === "submitting" ? "Envoi en cours…" : "Envoyer ma demande"}
       </button>

@@ -1,5 +1,6 @@
 "use client";
 
+import { motion } from "motion/react";
 import { useState, useSyncExternalStore } from "react";
 import { loadFunnelDraft, useIsClientHydrated } from "@/lib/bloom/funnel-storage";
 import type { OfferCode } from "@/lib/bloom/offers";
@@ -207,13 +208,13 @@ export function CheckoutLauncher({
             </strong>{" "}
             ({email})
           </span>
-          <button
-            type="button"
-            onClick={() => setEditingIdentity(true)}
-            className="cursor-pointer underline underline-offset-4 hover:text-[#B84A2E]"
-          >
-            Modifier
-          </button>
+        <button
+          type="button"
+          onClick={() => setEditingIdentity(true)}
+          className="cursor-pointer rounded-full px-2.5 py-1 underline underline-offset-4 hover:text-[#B84A2E]"
+        >
+          Modifier
+        </button>
         </div>
       )}
 
@@ -320,6 +321,7 @@ export function CheckoutLauncher({
           <input
             id={`checkout-phone-${productCode}`}
             type="tel"
+            inputMode="numeric"
             required
             maxLength={25}
             value={checkoutDraft.phoneNumber}
@@ -332,6 +334,13 @@ export function CheckoutLauncher({
             placeholder={activeCountry.placeholder}
             className={`w-full border-b bg-transparent py-2.5 text-sm focus:outline-none ${inputClass}`}
           />
+          <p
+            className={`text-[0.6875rem] ${
+              isDark ? "text-[#F3EFE6]/45" : "text-[#1C1A17]/50"
+            }`}
+          >
+            Format local sans l’indicatif (ex. {activeCountry.placeholder}).
+          </p>
         </div>
       </div>
 
@@ -344,10 +353,13 @@ export function CheckoutLauncher({
         </p>
       )}
 
-      <button
+      <motion.button
         type="submit"
         disabled={isLoading}
-        className={`inline-flex min-h-[52px] w-full cursor-pointer items-center justify-center gap-3 px-8 py-4 text-sm font-medium tracking-wide transition-colors disabled:cursor-wait disabled:opacity-75 ${
+        whileHover={isLoading ? undefined : { y: -1 }}
+        whileTap={isLoading ? undefined : { scale: 0.985 }}
+        transition={{ duration: 0.18 }}
+        className={`inline-flex min-h-[54px] w-full cursor-pointer items-center justify-center gap-3 rounded-full px-8 py-4 text-sm font-medium tracking-wide transition-colors disabled:cursor-wait disabled:opacity-75 ${
           isDark
             ? "bg-[#D9805F] text-[#1C1A17] hover:bg-[#F3EFE6]"
             : "bg-[#B84A2E] text-[#F3EFE6] hover:bg-[#1C1A17]"
@@ -357,16 +369,15 @@ export function CheckoutLauncher({
           {isLoading ? "Redirection sécurisée vers Chariow…" : ctaLabel}
         </span>
         {!isLoading && <span aria-hidden="true">→</span>}
-      </button>
+      </motion.button>
 
       <p
         className={`text-xs leading-relaxed ${
-          isDark ? "text-[#F3EFE6]/55" : "text-[#1C1A17]/60"
+          isDark ? "text-[#F3EFE6]/60" : "text-[#1C1A17]/65"
         }`}
       >
-        Paiement sécurisé géré par Chariow (Mobile Money & carte bancaire). Tu
-        seras automatiquement redirigé vers la suite de ton parcours après
-        validation.
+        Paiement sécurisé via Chariow (Mobile Money & carte bancaire). Accès
+        envoyé immédiatement par email après validation.
       </p>
     </form>
   );

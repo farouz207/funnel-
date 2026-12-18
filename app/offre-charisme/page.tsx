@@ -1,7 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CheckoutLauncher } from "@/components/offers/checkout-launcher";
-import { getChariowProductId, OFFERS_CONFIG } from "@/lib/bloom/offers";
+import { MobileStickyCta } from "@/components/offers/mobile-sticky-cta";
+import { Reveal } from "@/components/ui/reveal";
+import {
+  formatOfferPrice,
+  getChariowProductId,
+  OFFERS_CONFIG,
+} from "@/lib/bloom/offers";
 import {
   getSessionContactProfile,
   getVerifiedPaidOrders,
@@ -45,142 +51,232 @@ export default async function OffreCharismePage({
     paidOrders.some((order) => order.productCode === "guide");
 
   const config = OFFERS_CONFIG.charisme;
-  const displayTitle = chariowProduct?.name || config.title;
-  const displayPrice =
-    chariowProduct?.priceFormatted || config.defaultPriceFormatted;
+  const displayPrice = formatOfferPrice({
+    priceValue: chariowProduct?.priceValue,
+    currency: chariowProduct?.currency,
+    fallbackFormatted: config.defaultPriceFormatted,
+  });
   const visualUrl =
-    chariowProduct?.coverUrl || chariowProduct?.thumbnailUrl || null;
+    chariowProduct?.thumbnailUrl || chariowProduct?.coverUrl || null;
 
   const confirmationHref = sale
     ? `/confirmation?sale=${encodeURIComponent(sale)}`
     : "/confirmation";
 
   return (
-    <div className="min-h-dvh bg-[#1C1A17] text-[#F3EFE6]">
-      <div className="mx-auto max-w-[920px] px-6 py-10 sm:px-10 sm:py-14">
-        <header className="flex items-center justify-between border-b border-[#D8CFC0]/20 pb-5">
-          <span className="text-xs font-medium uppercase tracking-[0.24em] text-[#D9805F]">
+    <div className="min-h-dvh bg-[#1C1A17] pb-24 text-[#F3EFE6] md:pb-0">
+      <div className="mx-auto max-w-[1040px] px-4 py-6 sm:px-10 sm:py-10">
+        <header className="flex items-center justify-between border-b border-[#D8CFC0]/20 pb-4">
+          <span className="text-xs font-medium uppercase tracking-[0.26em] text-[#D9805F]">
             Bloom
           </span>
-          <Link
-            href={confirmationHref}
-            className="text-xs text-[#F3EFE6]/65 underline decoration-[#D8CFC0]/25 underline-offset-4 transition-colors hover:text-[#F3EFE6]"
-          >
-            Passer cette étape →
-          </Link>
+          <span className="text-[0.6875rem] uppercase tracking-[0.18em] text-[#F3EFE6]/50">
+            Étape complémentaire
+          </span>
         </header>
 
         {guideConfirmed && (
-          <div className="mt-8 border-l-2 border-[#D9805F] bg-[#25221D] px-5 py-4 text-sm text-[#F3EFE6]/90">
-            Ton achat du <strong>Guide de confiance</strong> est bien confirmé.
-            Tu recevras tes accès par email via Chariow. Avant de finaliser,
-            découvre cette étape complémentaire facultative.
-          </div>
+          <Reveal>
+            <div className="mt-6 rounded-xl border border-[#D9805F]/35 bg-[#25221D] px-4 py-3.5 text-sm leading-relaxed text-[#F3EFE6]/90 sm:px-5">
+              Ton achat de <strong>Parle, Ose, Impact</strong> est confirmé —
+              tu vas recevoir tes accès par email via Chariow. Découvre cette
+              ressource complémentaire facultative.
+            </div>
+          </Reveal>
         )}
 
         {!guideConfirmed && sale && (
-          <div className="mt-8 border-l-2 border-[#D8CFC0]/40 bg-[#25221D] px-5 py-4 text-sm text-[#F3EFE6]/80">
-            Nous attendons la confirmation définitive de ton paiement auprès de
-            Chariow. Si tu viens de régler, la confirmation te sera envoyée par
-            email dans quelques instants.
-          </div>
+          <Reveal>
+            <div className="mt-6 rounded-xl border border-[#D8CFC0]/25 bg-[#25221D] px-4 py-3.5 text-sm leading-relaxed text-[#F3EFE6]/80 sm:px-5">
+              Ton paiement est en cours de vérification auprès de Chariow. Dès
+              confirmation par l’opérateur, tu recevras ton accès par email.
+            </div>
+          </Reveal>
         )}
 
-        <main className="grid grid-cols-1 gap-12 py-12 md:grid-cols-12 md:gap-14">
-          <div className="md:col-span-5">
-            {visualUrl ? (
-              <div className="overflow-hidden border border-[#D8CFC0]/20 bg-[#25221D]">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={visualUrl}
-                  alt={displayTitle}
-                  className="aspect-[4/5] w-full object-cover"
-                />
-              </div>
-            ) : (
-              <div className="flex aspect-[4/5] flex-col justify-between border border-[#D8CFC0]/20 bg-[#25221D] p-8">
-                <span className="text-[0.6875rem] uppercase tracking-[0.24em] text-[#D9805F]">
-                  Programme Complémentaire
-                </span>
+        <main className="grid grid-cols-1 gap-8 py-6 md:grid-cols-12 md:items-start md:gap-14 md:py-14">
+          {/* Colonne gauche sticky sur desktop uniquement */}
+          <aside className="hidden md:sticky md:top-10 md:col-span-5 md:block">
+            <Reveal>
+              {visualUrl ? (
+                <div className="overflow-hidden rounded-2xl border border-[#D8CFC0]/20 bg-[#25221D] p-4">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={visualUrl}
+                    alt={config.title}
+                    className="aspect-square w-full rounded-xl object-contain"
+                  />
+                </div>
+              ) : (
+                <div className="flex aspect-[4/5] flex-col justify-between rounded-2xl border border-[#D8CFC0]/20 bg-[#25221D] p-8">
+                  <span className="text-[0.6875rem] uppercase tracking-[0.24em] text-[#D9805F]">
+                    Étape 02 — Bloom
+                  </span>
+                  <div className="space-y-3">
+                    <p className="font-serif text-3xl leading-tight text-[#F3EFE6]">
+                      {config.title}
+                    </p>
+                    <p className="text-xs leading-relaxed text-[#F3EFE6]/70">
+                      {config.subtitle}
+                    </p>
+                  </div>
+                  <span className="border-t border-[#D8CFC0]/15 pt-4 text-[0.6875rem] uppercase tracking-[0.2em] text-[#F3EFE6]/55">
+                    Complément facultatif
+                  </span>
+                </div>
+              )}
+
+              <ul className="mt-6 divide-y divide-[#D8CFC0]/15 border-y border-[#D8CFC0]/15 text-xs text-[#F3EFE6]/75">
+                {config.reassurancePoints.map((point) => (
+                  <li key={point} className="flex items-center gap-3 py-3">
+                    <span
+                      aria-hidden="true"
+                      className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#D9805F]"
+                    />
+                    <span>{point}</span>
+                  </li>
+                ))}
+              </ul>
+            </Reveal>
+          </aside>
+
+          {/* Colonne droite */}
+          <div className="space-y-9 md:col-span-7 md:space-y-12">
+            <Reveal>
+              <section className="space-y-5">
                 <div className="space-y-3">
-                  <p className="font-serif text-3xl leading-tight text-[#F3EFE6]">
-                    Charisme et séduction
+                  <p className="text-xs font-medium uppercase tracking-[0.2em] text-[#D9805F]">
+                    {config.eyebrow}
                   </p>
-                  <p className="text-xs leading-relaxed text-[#F3EFE6]/70">
-                    Présence naturelle, magnétisme relationnel et aisance
-                    dans tes échanges qui comptent.
+                  <h1 className="font-serif text-[2rem] leading-[1.1] tracking-[-0.015em] text-[#F3EFE6] sm:text-[2.85rem]">
+                    {config.title}
+                  </h1>
+                  <p className="text-[0.95rem] leading-relaxed text-[#F3EFE6]/80 sm:text-[1.0625rem]">
+                    {config.subtitle}
                   </p>
                 </div>
-                <span className="border-t border-[#D8CFC0]/15 pt-4 text-[0.6875rem] uppercase tracking-[0.2em] text-[#F3EFE6]/55">
-                  Accès facultatif
-                </span>
-              </div>
-            )}
-          </div>
 
-          <div className="space-y-8 md:col-span-7">
-            <div className="space-y-4">
-              <p className="text-xs font-medium uppercase tracking-[0.22em] text-[#D9805F]">
-                Étape complémentaire — Disponibilité limitée
-              </p>
-              <h1 className="font-serif text-3xl leading-[1.15] text-[#F3EFE6] sm:text-[2.45rem]">
-                {displayTitle}
-              </h1>
-              <p className="text-base leading-relaxed text-[#F3EFE6]/80">
-                {config.subtitle}
-              </p>
-            </div>
+                {/* Carte compacte Mobile */}
+                <div className="flex items-center gap-4 rounded-2xl border border-[#D8CFC0]/20 bg-[#25221D] p-3.5 md:hidden">
+                  {visualUrl && (
+                    <div className="h-24 w-24 shrink-0 overflow-hidden rounded-xl border border-[#D8CFC0]/20 bg-[#1C1A17] p-1">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={visualUrl}
+                        alt={config.title}
+                        className="h-full w-full rounded-lg object-contain"
+                      />
+                    </div>
+                  )}
+                  <div className="min-w-0 flex-1 space-y-2">
+                    <div className="flex flex-wrap items-baseline gap-2">
+                      <span className="font-serif text-2xl text-[#F3EFE6]">
+                        {displayPrice}
+                      </span>
+                      <span className="text-xs text-[#F3EFE6]/45 line-through">
+                        {config.anchorPriceFormatted}
+                      </span>
+                    </div>
+                    <p className="text-xs leading-snug text-[#F3EFE6]/70">
+                      Complément facultatif · Accès immédiat par email
+                    </p>
+                    <a
+                      href="#commander-charisme"
+                      className="inline-flex min-h-[40px] items-center justify-center gap-2 rounded-full bg-[#D9805F] px-4 py-2 text-xs font-medium text-[#1C1A17] transition-colors active:bg-[#F3EFE6]"
+                    >
+                      <span>Obtenir — {displayPrice}</span>
+                      <span aria-hidden="true">↓</span>
+                    </a>
+                  </div>
+                </div>
+              </section>
+            </Reveal>
 
-            <div className="space-y-3 border-y border-[#D8CFC0]/20 py-5 text-sm text-[#F3EFE6]/85">
-              <p className="font-medium text-[#F3EFE6]">
-                Pourquoi aller plus loin dès aujourd’hui :
-              </p>
-              <ul className="space-y-2.5 pl-4 text-[#F3EFE6]/80">
-                <li className="list-disc">
-                  Approfondir ta posture, ton charisme et ta capacité à captiver
-                  naturellement ton auditoire.
-                </li>
-                <li className="list-disc">
-                  Créer des relations de qualité sans artifice ni manipulation.
-                </li>
-                <li className="list-disc">
-                  Complément idéal après avoir posé les bases avec le Guide de
-                  confiance.
-                </li>
-              </ul>
-            </div>
+            {/* Positionnement vérifié en 5 axes */}
+            <Reveal delay={0.06}>
+              <section className="space-y-4 border-t border-[#D8CFC0]/20 pt-7">
+                <h2 className="font-serif text-xl text-[#F3EFE6] sm:text-2xl">
+                  {config.themesHeading}
+                </h2>
+                <div className="divide-y divide-[#D8CFC0]/15 border-y border-[#D8CFC0]/15">
+                  {config.themes.map((theme) => (
+                    <div
+                      key={theme.number}
+                      className="flex items-baseline gap-4 py-3"
+                    >
+                      <span className="font-serif text-sm italic text-[#D9805F]">
+                        {theme.number}
+                      </span>
+                      <span className="text-sm text-[#F3EFE6]/85">
+                        {theme.title}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            </Reveal>
 
-            <div className="space-y-2">
-              <div className="flex flex-wrap items-baseline gap-3">
-                <span className="text-base text-[#F3EFE6]/45 line-through">
-                  {config.anchorPriceFormatted}
-                </span>
-                <span className="font-serif text-3xl text-[#F3EFE6]">
-                  {displayPrice}
-                </span>
-                <span className="text-xs font-medium uppercase tracking-[0.16em] text-[#D9805F]">
-                  Offre de session
-                </span>
-              </div>
-              <p className="text-xs text-[#F3EFE6]/60">
-                Cette proposition est entièrement facultative. Tu peux
-                l’ajouter maintenant ou passer directement à ta page de
-                confirmation.
-              </p>
-            </div>
+            {/* Différenciation par rapport au Guide 1 */}
+            <Reveal delay={0.1}>
+              <section className="space-y-4">
+                <h2 className="font-serif text-xl text-[#F3EFE6] sm:text-2xl">
+                  {config.benefitsHeading}
+                </h2>
+                <ul className="divide-y divide-[#D8CFC0]/15 border-y border-[#D8CFC0]/15 text-sm text-[#F3EFE6]/80">
+                  {config.benefits.map((benefit) => (
+                    <li key={benefit} className="flex items-start gap-3 py-3">
+                      <span
+                        aria-hidden="true"
+                        className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#D9805F]"
+                      />
+                      <span className="leading-relaxed">{benefit}</span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            </Reveal>
 
-            <CheckoutLauncher
-              productCode="charisme"
-              ctaLabel={`Ajouter le programme — ${displayPrice}`}
-              initialFirstName={profile?.firstName}
-              initialEmail={profile?.email}
-              variant="dark"
-            />
+            {/* Bloc commande dédié */}
+            <Reveal delay={0.14}>
+              <section
+                id="commander-charisme"
+                className="scroll-mt-6 space-y-6 rounded-2xl border border-[#D8CFC0]/25 bg-[#25221D] p-5 sm:p-8"
+              >
+                <div className="space-y-2 border-b border-[#D8CFC0]/15 pb-5">
+                  <p className="text-xs font-medium uppercase tracking-[0.2em] text-[#D9805F]">
+                    Ajouter cette étape (facultatif)
+                  </p>
+                  <div className="flex flex-wrap items-baseline gap-3">
+                    <span className="text-base text-[#F3EFE6]/45 line-through">
+                      {config.anchorPriceFormatted}
+                    </span>
+                    <span className="font-serif text-3xl text-[#F3EFE6] sm:text-4xl">
+                      {displayPrice}
+                    </span>
+                    <span className="rounded-full bg-[#D9805F]/15 px-3 py-0.5 text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-[#D9805F]">
+                      Offre de session
+                    </span>
+                  </div>
+                  <p className="text-xs leading-relaxed text-[#F3EFE6]/65">
+                    Complément facultatif · Accès immédiat par email après
+                    confirmation.
+                  </p>
+                </div>
+
+                <CheckoutLauncher
+                  productCode="charisme"
+                  ctaLabel={`Obtenir — ${displayPrice}`}
+                  initialFirstName={profile?.firstName}
+                  initialEmail={profile?.email}
+                  variant="dark"
+                />
+              </section>
+            </Reveal>
 
             <div className="pt-1">
               <Link
                 href={confirmationHref}
-                className="inline-flex min-h-[44px] items-center text-sm text-[#F3EFE6]/70 underline decoration-[#D8CFC0]/30 underline-offset-4 transition-colors hover:text-[#F3EFE6]"
+                className="inline-flex min-h-[44px] w-full items-center justify-center rounded-full border border-[#D8CFC0]/25 px-6 py-2.5 text-center text-sm text-[#F3EFE6]/75 transition-colors hover:border-[#F3EFE6]/60 hover:text-[#F3EFE6] sm:w-auto"
               >
                 Non merci, accéder directement à ma confirmation →
               </Link>
@@ -188,6 +284,14 @@ export default async function OffreCharismePage({
           </div>
         </main>
       </div>
+
+      <MobileStickyCta
+        targetId="commander-charisme"
+        priceFormatted={displayPrice}
+        anchorPriceFormatted={config.anchorPriceFormatted}
+        ctaLabel={`Obtenir — ${displayPrice}`}
+        variant="dark"
+      />
     </div>
   );
 }

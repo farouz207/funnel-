@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { formatOfferPrice } from "../offers";
 import { buildEmpatheticMessage } from "../personalization";
 import { createSessionToken, verifySessionToken } from "../session-token";
 import {
@@ -164,5 +165,25 @@ describe("session-token", () => {
 
     const tampered = `${token.slice(0, -1)}X`;
     expect(verifySessionToken(tampered, secret)).toBeNull();
+  });
+});
+
+describe("formatOfferPrice", () => {
+  it("formats XOF amounts in clean French FCFA typography", () => {
+    expect(
+      formatOfferPrice({
+        priceValue: 19900,
+        currency: "XOF",
+        fallbackFormatted: "19 900 FCFA",
+      }),
+    ).toBe("19\u00A0900 FCFA");
+
+    expect(
+      formatOfferPrice({
+        priceValue: null,
+        currency: "XOF",
+        fallbackFormatted: "39 900 FCFA",
+      }),
+    ).toBe("39 900 FCFA");
   });
 });

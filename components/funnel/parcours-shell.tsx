@@ -28,12 +28,22 @@ export function ParcoursShell({
         />
       </div>
 
-      <main className="mx-auto flex min-h-[calc(100dvh-2px)] max-w-[680px] flex-col px-6 py-12 sm:px-10 sm:py-16">
+      <div className="mx-auto max-w-[680px] px-4 pt-4 sm:px-10 sm:pt-10">
+        <header className="flex items-center justify-between border-b border-[#D8CFC0]/70 pb-3 sm:pb-4">
+          <span className="text-xs font-medium uppercase tracking-[0.26em] text-[#1C1A17]">
+            Bloom
+          </span>
+          <span className="text-[0.6875rem] uppercase tracking-[0.18em] text-[#1C1A17]/50">
+            Parcours personnel
+          </span>
+        </header>
+      </div>
+
+      <main className="mx-auto max-w-[680px] px-4 pb-10 pt-5 sm:px-10 sm:pb-24 sm:pt-12">
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-          className="my-auto"
+          transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
         >
           {children}
         </motion.div>

@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 export default function ConfidentialitePage() {
   return (
     <div className="min-h-dvh bg-[#F3EFE6] text-[#1C1A17]">
-      <div className="mx-auto max-w-[720px] px-6 py-12 sm:px-10 sm:py-16">
+      <div className="mx-auto max-w-[720px] px-4 py-6 sm:px-10 sm:py-14">
         <header className="flex items-center justify-between border-b border-[#D8CFC0] pb-5">
           <span className="text-xs font-medium uppercase tracking-[0.22em] text-[#1C1A17]/65">
             Bloom
