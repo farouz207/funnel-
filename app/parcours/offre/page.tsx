@@ -4,7 +4,7 @@ import { BloomHeader } from "@/components/ui/bloom-header";
 import { ProductPresentation } from "@/components/catalog/product-presentation";
 import { areTestOrdersEnabled, isRealPaymentsEnabled } from "@/lib/bloom/commerce-mode";
 import { getPersonalizationForCurrentSession } from "@/lib/bloom/personalization-storage";
-import { getCatalogProduct, getNeed } from "@/lib/bloom/product-catalog";
+import { getCatalogProduct, getNeed, getPersonalizedOfferButtonLabel } from "@/lib/bloom/product-catalog";
 import { getNeedProductMapping } from "@/lib/bloom/need-product-mapping";
 import { getExactProductCoverUrl } from "@/lib/bloom/product-assets";
 import { PRIMARY_SALES_COPY } from "@/lib/bloom/sales-copy";
@@ -53,7 +53,6 @@ export default async function PrimaryOfferPage() {
             <>
               <header className="bloom-scroll-reveal mb-9 grid gap-8 border-b border-[#D8CFC0] pb-9 sm:grid-cols-[minmax(0,1fr)_minmax(230px,300px)] sm:items-center sm:gap-12 sm:pb-12">
                 <div className="space-y-5">
-                  <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#B84A2E]">Étape 02 · Une première offre</p>
                   <h1 className="font-serif text-[2.35rem] leading-[1.04] tracking-[-0.025em] sm:text-[3.65rem]">
                     {personalization.firstName ? `${personalization.firstName}, voici` : "Voici"} une ressource pour avancer sur {need.label.toLowerCase()}.
                   </h1>
@@ -93,9 +92,9 @@ export default async function PrimaryOfferPage() {
                   <p className="max-w-2xl text-sm leading-[1.75] text-[#1C1A17]/70">Prends le temps de lire la description et le prix. La ressource est indépendante de tout accompagnement professionnel, et tu peux poursuivre ton parcours sans l’acheter.</p>
                 </div>
                 {product && priceVerified ? <div className="sm:min-w-[280px]">{isRealPaymentsEnabled()
-                  ? <Link href="/parcours/offre/commande" className="inline-flex min-h-[52px] w-full items-center justify-center gap-3 rounded-full bg-[#1C1A17] px-7 text-sm font-medium text-[#F3EFE6] transition-colors hover:bg-[#B84A2E] sm:w-auto">Voir la commande de {product.name} <span aria-hidden="true">→</span></Link>
+                  ? <Link href="/parcours/offre/commande" className="inline-flex min-h-[52px] w-full items-center justify-center gap-3 rounded-full bg-[#1C1A17] px-7 text-sm font-medium text-[#F3EFE6] transition-colors hover:bg-[#B84A2E] sm:w-auto">{getPersonalizedOfferButtonLabel(entry.needId)} <span aria-hidden="true">→</span></Link>
                   : areTestOrdersEnabled()
-                    ? <Link href="/parcours/offre/commande" className="inline-flex min-h-[52px] w-full items-center justify-center gap-3 rounded-full bg-[#1C1A17] px-7 text-sm font-medium text-[#F3EFE6] transition-colors hover:bg-[#B84A2E] sm:w-auto">Voir la commande de {product.name} <span aria-hidden="true">→</span></Link>
+                    ? <Link href="/parcours/offre/commande" className="inline-flex min-h-[52px] w-full items-center justify-center gap-3 rounded-full bg-[#1C1A17] px-7 text-sm font-medium text-[#F3EFE6] transition-colors hover:bg-[#B84A2E] sm:w-auto">{getPersonalizedOfferButtonLabel(entry.needId)} <span aria-hidden="true">→</span></Link>
                     : <p className="text-sm text-[#B84A2E]">Le paiement est fermé et le mode test est désactivé.</p>}</div> : <p className="text-sm text-[#B84A2E]">{product ? "Aucun achat ne sera ouvert tant que Chariow ne confirme pas le tarif courant." : "Le produit n’est pas publié ou n’a pas pu être vérifié."}</p>}
               </section>
               <p className="mt-4 text-xs leading-relaxed text-[#1C1A17]/50">En mode test, une commande vérifiée reste non payée : aucun paiement, email de livraison ni accès produit n’est déclenché.</p>

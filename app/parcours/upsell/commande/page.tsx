@@ -114,7 +114,6 @@ export default async function UpsellCheckoutPage({ searchParams }: UpsellCheckou
           ) : (
             <>
               <header className="space-y-4 border-b border-[#D8CFC0] pb-7">
-                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#B84A2E]">Étape de commande{isTest ? " · mode test" : ""}</p>
                 <h1 className="font-serif text-[2.3rem] leading-tight sm:text-4xl">Vérifie ta commande</h1>
                 <p className="max-w-2xl text-sm leading-[1.8] text-[#1C1A17]/70">Tu peux revoir le produit et son prix avant de continuer. Cette commande reste distincte de tes achats précédents.</p>
               </header>

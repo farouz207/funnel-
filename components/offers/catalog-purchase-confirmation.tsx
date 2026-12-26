@@ -19,7 +19,7 @@ interface CatalogPurchaseConfirmationProps {
   nextStepText: string;
   items: readonly CatalogReceiptItem[];
   purchaseBenefits?: readonly string[];
-  nextOfferPreview?: { productName: string; rationale: string; href: string } | null;
+  nextOfferPreview?: { buttonLabel: string; rationale: string; href: string } | null;
   showReceipt?: boolean;
   testMode?: boolean;
   declined?: boolean;
@@ -106,7 +106,7 @@ export function CatalogPurchaseConfirmation({
             <section className="space-y-4 border-l-2 border-[#B84A2E] bg-[#FAF7F0] px-5 py-6 sm:px-7">
               <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#B84A2E]">Pour explorer un autre angle</p>
               <h2 className="max-w-3xl font-serif text-2xl leading-tight sm:text-3xl">{nextOfferPreview.rationale}</h2>
-              <Link href={nextOfferPreview.href} className="inline-flex min-h-[42px] items-center justify-center rounded-full bg-[#1C1A17] px-5 text-sm font-medium text-[#F3EFE6] transition-colors hover:bg-[#B84A2E]">Découvrir {nextOfferPreview.productName} →</Link>
+              <Link href={nextOfferPreview.href} className="inline-flex min-h-[42px] items-center justify-center rounded-full bg-[#1C1A17] px-5 text-sm font-medium text-[#F3EFE6] transition-colors hover:bg-[#B84A2E]">{nextOfferPreview.buttonLabel} →</Link>
             </section>
           </Reveal>}
 

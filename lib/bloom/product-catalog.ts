@@ -42,10 +42,10 @@ export const PRODUCT_CATALOG: ProductCatalogEntry[] = [
   { id: "prd_xliy797i", needId: "charisma", domains: ["présence", "aisance sociale", "influence relationnelle"], problems: ["Malaise dans certaines situations sociales", "Difficulté à créer un lien", "Envie de laisser une impression plus marquante"], needs: ["Présence", "aisance relationnelle"], goals: ["Créer des échanges plus naturels", "Développer une présence assurée"], complementaryProductIds: ["prd_xbq4d048", "prd_eyp8iae0", "prd_54p6et1s"] },
 ];
 
-export const PRIMARY_OFFER_BUTTON_LABELS: Record<NeedId, string> = {
+export const PERSONALIZED_OFFER_BUTTON_LABELS: Record<NeedId, string> = {
   self_knowledge: "Je veux mieux me connaître",
   confidence: "Je veux gagner en confiance",
-  resilience: "Je veux renforcer mon mental",
+  resilience: "Je veux devenir plus fort mentalement",
   discipline: "Je veux gagner en constance",
   productivity: "Je veux mieux maîtriser mon temps",
   emotional_intelligence: "Je veux mieux comprendre mes émotions",
@@ -57,9 +57,12 @@ export const PRIMARY_OFFER_BUTTON_LABELS: Record<NeedId, string> = {
   charisma: "Je veux développer mon charisme",
 };
 
-export function getPrimaryOfferButtonLabel(needId: NeedId) {
-  return PRIMARY_OFFER_BUTTON_LABELS[needId];
+export function getPersonalizedOfferButtonLabel(needId: NeedId) {
+  return PERSONALIZED_OFFER_BUTTON_LABELS[needId];
 }
+
+export const PRIMARY_OFFER_BUTTON_LABELS = PERSONALIZED_OFFER_BUTTON_LABELS;
+export const getPrimaryOfferButtonLabel = getPersonalizedOfferButtonLabel;
 
 export function getNeed(needId: string) {
   return NEEDS.find((need) => need.id === needId) ?? null;

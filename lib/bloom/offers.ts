@@ -2,7 +2,6 @@ export type OfferCode = "guide" | "charisme";
 
 export interface OfferConfig {
   code: OfferCode;
-  eyebrow: string;
   title: string;
   subtitle: string;
   anchorPriceFormatted: string;
@@ -18,7 +17,6 @@ export interface OfferConfig {
 export const OFFERS_CONFIG: Record<OfferCode, OfferConfig> = {
   guide: {
     code: "guide",
-    eyebrow: "Guide de confiance — Étape 01",
     title: "Parle, Ose, Impact",
     subtitle:
       "Le guide pratique pour prendre la parole en public, clarifier ton message et dépasser la peur du regard des autres.",
@@ -52,7 +50,6 @@ export const OFFERS_CONFIG: Record<OfferCode, OfferConfig> = {
   },
   charisme: {
     code: "charisme",
-    eyebrow: "Étape complémentaire — Étape 02",
     title: "Charisme et séduction",
     subtitle:
       "La suite logique après Parle, Ose, Impact : passer de la maîtrise de sa parole à une présence naturelle qui marque les esprits.",

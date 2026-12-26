@@ -5,7 +5,7 @@ import { ProductCover } from "@/components/catalog/product-cover";
 import { ProductPresentation } from "@/components/catalog/product-presentation";
 import { UpsellAnalytics } from "@/components/offers/upsell-analytics";
 import { getPersonalizationForCurrentSession } from "@/lib/bloom/personalization-storage";
-import { getCatalogProduct, getNeed } from "@/lib/bloom/product-catalog";
+import { getCatalogProduct, getNeed, getPersonalizedOfferButtonLabel } from "@/lib/bloom/product-catalog";
 import { getNeedProductMapping } from "@/lib/bloom/need-product-mapping";
 import { getExactProductCoverUrl } from "@/lib/bloom/product-assets";
 import { getUpsellSalesStory } from "@/lib/bloom/upsell-engine";
@@ -35,7 +35,6 @@ function OrderTrail({ orders }: { orders: readonly (TestOrderSummary | VerifiedP
           <li key={order.id} className="flex min-w-0 items-center gap-3 border border-[#D8CFC0] bg-[#FAF7F0] p-3.5">
             <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#B84A2E]/10 font-serif text-sm text-[#B84A2E]">{String(index + 1).padStart(2, "0")}</span>
             <span className="min-w-0">
-              <span className="block text-[0.65rem] uppercase tracking-[0.14em] text-[#1C1A17]/50">{index === 0 ? "Étape initiale" : `Étape complémentaire ${order.orderType === "upsell" ? order.upsellPosition ?? "" : ""}`}</span>
               <span className="block truncate font-serif text-sm">{entry ? getNeed(entry.needId)?.label : order.productId}</span>
             </span>
           </li>
@@ -155,7 +154,6 @@ export default async function UpsellPage({ searchParams }: UpsellPageProps) {
           ) : (
             <>
               <header className="bloom-scroll-reveal space-y-6 border-b border-[#D8CFC0] pb-8 sm:pb-10">
-                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#B84A2E]">Étape complémentaire {offer.sequencePosition} sur 4{isTest ? " · simulation" : ""} · version {offer.copyVersion}</p>
                 <h1 className="max-w-4xl font-serif text-[2.3rem] leading-[1.05] tracking-[-0.025em] sm:text-[3.7rem]">{personalization.firstName ? `${personalization.firstName}, ` : ""}{story.headline}</h1>
                 <p className="max-w-3xl text-base leading-[1.85] text-[#1C1A17]/76">{story.rationale}</p>
                 {chain && chain.length > 0 && <OrderTrail orders={chain} />}
@@ -231,7 +229,7 @@ export default async function UpsellPage({ searchParams }: UpsellPageProps) {
                   <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#B84A2E]">Une prochaine étape, si tu la choisis</p>
                   <p className="max-w-2xl text-sm leading-[1.75] text-[#1C1A17]/68">Si cette piste te parle, tu pourras vérifier le tarif et les informations de la commande sur l’étape suivante. Elle reste séparée de ton achat précédent.</p>
                 </div>
-                <Link href={checkoutHref} className="inline-flex min-h-[50px] w-full items-center justify-center rounded-full bg-[#1C1A17] px-7 text-sm font-medium text-[#F3EFE6] transition-colors hover:bg-[#B84A2E] sm:w-auto">Voir la commande de {upsellProduct.name} →</Link>
+                <Link href={checkoutHref} className="inline-flex min-h-[50px] w-full items-center justify-center rounded-full bg-[#1C1A17] px-7 text-sm font-medium text-[#F3EFE6] transition-colors hover:bg-[#B84A2E] sm:w-auto">{getPersonalizedOfferButtonLabel(upsellEntry.needId)} →</Link>
               </section>
             </>
           )}

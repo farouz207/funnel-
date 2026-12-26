@@ -14,7 +14,7 @@ import {
   getChariowProductId,
   OFFERS_CONFIG,
 } from "@/lib/bloom/offers";
-import { getCatalogProduct } from "@/lib/bloom/product-catalog";
+import { getCatalogProduct, getPersonalizedOfferButtonLabel } from "@/lib/bloom/product-catalog";
 import { getPrimaryThankYouCopy, getUpsellThankYouCopy } from "@/lib/bloom/thank-you-copy";
 import { PRIMARY_SALES_COPY } from "@/lib/bloom/sales-copy";
 import { getUpsellSalesStory } from "@/lib/bloom/upsell-engine";
@@ -74,6 +74,7 @@ export default async function ConfirmationPage({
     const nextStory = offer?.decisionStatus === "offered" && rootOrder && chain
       ? getUpsellSalesStory(rootOrder.productId, offer.productId, chain.map((item) => item.productId))
       : null;
+    const nextEntry = offer ? getCatalogProduct(offer.productId) : null;
     const receiptItems: CatalogReceiptItem[] = await Promise.all((chain ?? []).map(async (item, index) => {
       return {
         orderId: item.id,
@@ -95,8 +96,8 @@ export default async function ConfirmationPage({
       nextStepText={copy?.nextStep ?? "Cette simulation reste non payée."}
       items={receiptItems}
       purchaseBenefits={validRoot && !isDeclined ? purchaseBenefits : []}
-      nextOfferPreview={nextStory && offer?.decisionStatus === "offered" ? {
-        productName: offer.productName,
+      nextOfferPreview={nextStory && nextEntry && offer?.decisionStatus === "offered" ? {
+        buttonLabel: getPersonalizedOfferButtonLabel(nextEntry.needId),
         rationale: nextStory.headline,
         href: `/parcours/upsell?test_order=${encodeURIComponent(currentOrder!.id)}`,
       } : null}
@@ -195,6 +196,7 @@ export default async function ConfirmationPage({
     const nextStory = nextOffer?.decisionStatus === "offered"
       ? getUpsellSalesStory(catalogRootOrder.productId, nextOffer.productId, catalogChain.map((item) => item.productId))
       : null;
+    const nextEntry = nextOffer ? getCatalogProduct(nextOffer.productId) : null;
     return <CatalogPurchaseConfirmation
       firstName={profile?.firstName}
       headline={copy?.headline ?? "Ton achat est confirmé."}
@@ -202,8 +204,8 @@ export default async function ConfirmationPage({
       nextStepText={copy?.nextStep ?? "Retrouve tes informations d’accès dans l’email envoyé par Chariow."}
       items={receiptItems}
       purchaseBenefits={isDeclined ? [] : purchaseBenefits}
-      nextOfferPreview={nextStory && nextOffer?.decisionStatus === "offered" && nextStepHref ? {
-        productName: nextOffer.productName,
+      nextOfferPreview={nextStory && nextEntry && nextOffer?.decisionStatus === "offered" && nextStepHref ? {
+        buttonLabel: getPersonalizedOfferButtonLabel(nextEntry.needId),
         rationale: nextStory.headline,
         href: nextStepHref,
       } : null}

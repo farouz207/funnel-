@@ -25,7 +25,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Charisme et séduction",
   description:
-    "Étape complémentaire facultative pour approfondir ta présence, ton charisme et la qualité de tes relations.",
+    "Une proposition facultative pour approfondir ta présence, ton charisme et la qualité de tes relations.",
 };
 
 interface OffreCharismePageProps {
