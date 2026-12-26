@@ -1,5 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { isRealPaymentsEnabled } from "@/lib/bloom/commerce-mode";
 import { resolveOfferCodeByProductId } from "@/lib/bloom/offers";
+import { getCatalogProduct } from "@/lib/bloom/product-catalog";
 import { normalizeEmail } from "@/lib/bloom/validation";
 import {
   normalizeChariowSaleStatus,
@@ -9,22 +11,36 @@ import { getSupabaseAdminClient } from "@/lib/supabase/server";
 
 interface ChariowPulsePayload {
   event?: string;
-  data?: {
+  data?: ChariowSaleData;
+  sale?: {
     id?: string;
     status?: string;
     amount?: number | { value?: number; currency?: string };
     currency?: string;
-    customer?: {
-      email?: string;
-      first_name?: string;
-    };
-    product?: {
-      id?: string;
-    };
+    custom_metadata?: Record<string, unknown> | null;
   };
+  customer?: { email?: string; first_name?: string };
+  product?: { id?: string };
+}
+
+interface ChariowSaleData {
+  id?: string;
+  status?: string;
+  amount?: number | { value?: number; currency?: string };
+  currency?: string;
+  custom_metadata?: Record<string, unknown> | null;
+  customer?: { email?: string; first_name?: string };
+  product?: { id?: string };
 }
 
 export async function POST(request: NextRequest) {
+  if (!isRealPaymentsEnabled()) {
+    return NextResponse.json(
+      { received: true, processed: false, reason: "payments_disabled" },
+      { status: 200 },
+    );
+  }
+
   const webhookSecret = process.env.CHARIOW_WEBHOOK_SECRET;
   if (!webhookSecret) {
     console.error("[bloom][chariow-webhook] CHARIOW_WEBHOOK_SECRET missing");
@@ -54,13 +70,34 @@ export async function POST(request: NextRequest) {
   const deliveryId = request.headers.get("x-pulse-delivery-id");
   const pulseEvent =
     request.headers.get("x-pulse-event") || payload.event || "";
-  const sale = payload.data;
+  const sale: ChariowSaleData | undefined = payload.data ??
+    (payload.sale
+      ? {
+          ...payload.sale,
+          customer: payload.customer,
+          product: payload.product,
+        }
+      : undefined);
 
   if (!sale?.id || !sale.customer?.email || !sale.product?.id) {
     return NextResponse.json({ received: true, ignored: true }, { status: 200 });
   }
 
-  const productCode = resolveOfferCodeByProductId(sale.product.id);
+  if (sale.id.startsWith("test_")) {
+    return NextResponse.json(
+      { received: true, ignored: true, testPulse: true },
+      { status: 200 },
+    );
+  }
+
+  const offerCode = resolveOfferCodeByProductId(sale.product.id);
+  const customMetadata = sale.custom_metadata && typeof sale.custom_metadata === "object" ? sale.custom_metadata : {};
+  const catalogTagged = customMetadata.product_code === "catalog"
+    || typeof customMetadata.personalization_response_id === "string"
+    || customMetadata.order_type === "upsell";
+  const productCode = catalogTagged && getCatalogProduct(sale.product.id)
+    ? "catalog"
+    : offerCode ?? (getCatalogProduct(sale.product.id) ? "catalog" : null);
   if (!productCode) {
     return NextResponse.json({ received: true, ignored: true }, { status: 200 });
   }
@@ -101,6 +138,7 @@ export async function POST(request: NextRequest) {
       p_metadata: {
         pulse_event: pulseEvent,
         pulse_id: request.headers.get("x-pulse-id"),
+        ...customMetadata,
       },
     });
 

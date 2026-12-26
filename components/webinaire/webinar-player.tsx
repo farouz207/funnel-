@@ -212,7 +212,7 @@ export function WebinarPlayer({
               Présentation Bloom
             </span>
 
-            <span className="relative z-10 flex h-16 w-16 items-center justify-center rounded-full border border-[#D9805F]/80 bg-[#1C1A17]/85 transition-transform duration-300 group-hover:scale-110 group-hover:border-[#F3EFE6] sm:h-20 sm:w-20">
+            <span className="relative z-10 flex h-16 w-16 items-center justify-center rounded-full border border-[#D9805F]/80 bg-[#1C1A17]/85 transition-transform duration-300 group-hover:scale-105 group-hover:border-[#F3EFE6] sm:h-20 sm:w-20">
               <svg
                 aria-hidden="true"
                 viewBox="0 0 24 24"

@@ -5,6 +5,14 @@ const CHARIOW_API_BASE = "https://api.chariow.com/v1";
 export interface ChariowProductSummary {
   id: string;
   name: string;
+  slug: string | null;
+  description: string | null;
+  type: string | null;
+  status: string | null;
+  pricingType: string | null;
+  hasVariantPricing: boolean | null;
+  category: { value: string; label: string } | null;
+  productUrl: string | null;
   thumbnailUrl: string | null;
   coverUrl: string | null;
   priceFormatted: string | null;
@@ -12,8 +20,80 @@ export interface ChariowProductSummary {
   currency: string | null;
 }
 
+interface ChariowRawProduct {
+  id?: string;
+  name?: string;
+  slug?: string | null;
+  url?: string | null;
+  public_url?: string | null;
+  product_url?: string | null;
+  description?: string | null;
+  type?: string | null;
+  status?: string | null;
+  category?: { value?: string; label?: string } | null;
+  pictures?: { thumbnail?: string | null; cover?: string | null };
+  pricing?: {
+    type?: string | null;
+    effective?: { value?: number; formatted?: string; currency?: string };
+    current_price?: { value?: number; formatted?: string; currency?: string };
+    price?: { value?: number; formatted?: string; currency?: string };
+  };
+  has_variant_pricing?: boolean;
+}
+
+function mapChariowProduct(
+  product: ChariowRawProduct,
+): ChariowProductSummary | null {
+  if (!product.id) return null;
+
+  const pricingTier =
+    product.pricing?.current_price ??
+    product.pricing?.effective ??
+    product.pricing?.price;
+
+  return {
+    id: product.id,
+    name: product.name || "",
+    slug: product.slug ?? null,
+    description: product.description ?? null,
+    type: product.type ?? null,
+    status: product.status ?? null,
+    pricingType: product.pricing?.type ?? null,
+    hasVariantPricing: typeof product.has_variant_pricing === "boolean" ? product.has_variant_pricing : null,
+    category:
+      product.category?.value && product.category.label
+        ? { value: product.category.value, label: product.category.label }
+        : null,
+    productUrl: product.public_url ?? product.product_url ?? product.url ?? null,
+    thumbnailUrl: product.pictures?.thumbnail ?? null,
+    coverUrl: product.pictures?.cover ?? null,
+    priceFormatted: pricingTier?.formatted ?? null,
+    priceValue:
+      typeof pricingTier?.value === "number" ? pricingTier.value : null,
+    currency: pricingTier?.currency ?? null,
+  };
+}
+
+/** A displayed or purchasable catalogue price must be a verified, fixed one-time amount. */
+export function hasVerifiedOneTimePrice(product: ChariowProductSummary | null): product is ChariowProductSummary & {
+  pricingType: "one_time";
+  hasVariantPricing: false;
+  priceValue: number;
+  currency: string;
+} {
+  return Boolean(
+    product
+    && product.pricingType === "one_time"
+    && product.hasVariantPricing === false
+    && typeof product.priceValue === "number"
+    && Number.isFinite(product.priceValue)
+    && product.priceValue >= 0
+    && product.currency,
+  );
+}
+
 export interface ChariowCheckoutResult {
-  checkoutUrl: string;
+  checkoutUrl: string | null;
   step: string;
   saleId: string | null;
 }
@@ -26,6 +106,7 @@ export interface ChariowSaleSummary {
   customerEmail: string | null;
   customerFirstName: string | null;
   productId: string | null;
+  customMetadata: Record<string, string>;
 }
 
 function getChariowApiKey(): string | null {
@@ -55,45 +136,66 @@ export async function getChariowProduct(
           Authorization: `Bearer ${apiKey}`,
           Accept: "application/json",
         },
-        next: { revalidate: 300 },
+        next: { revalidate: 60 },
       },
     );
 
     if (!res.ok) return null;
 
     const raw = (await res.json()) as unknown;
-    const product = unwrapData<{
-      id?: string;
-      name?: string;
-      pictures?: { thumbnail?: string | null; cover?: string | null };
-      pricing?: {
-        effective?: {
-          value?: number;
-          formatted?: string;
-          currency?: string;
-        };
-        price?: {
-          value?: number;
-          formatted?: string;
-          currency?: string;
-        };
+    const product = unwrapData<ChariowRawProduct>(raw);
+    return product ? mapChariowProduct(product) : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function listChariowProducts(): Promise<
+  ChariowProductSummary[] | null
+> {
+  const apiKey = getChariowApiKey();
+  if (!apiKey) return null;
+
+  const products: ChariowProductSummary[] = [];
+  let cursor: string | null = null;
+  let pageCount = 0;
+
+  try {
+    do {
+      const url = new URL(`${CHARIOW_API_BASE}/products`);
+      url.searchParams.set("per_page", "100");
+      if (cursor) url.searchParams.set("cursor", cursor);
+
+      const res = await fetch(url, {
+        headers: {
+          Authorization: `Bearer ${apiKey}`,
+          Accept: "application/json",
+        },
+        next: { revalidate: 60 },
+      });
+
+      if (!res.ok) return null;
+
+      const raw = (await res.json()) as {
+        data?: ChariowRawProduct[];
+        pagination?: { has_more_pages?: boolean; next_cursor?: string | null };
       };
-    }>(raw);
 
-    if (!product?.id) return null;
+      if (!Array.isArray(raw.data)) return null;
+      products.push(
+        ...raw.data
+          .map(mapChariowProduct)
+          .filter((product): product is ChariowProductSummary => product !== null),
+      );
 
-    const pricingTier = product.pricing?.effective ?? product.pricing?.price;
+      cursor = raw.pagination?.has_more_pages
+        ? (raw.pagination.next_cursor ?? null)
+        : null;
+      pageCount += 1;
+      if (pageCount > 100) return null;
+    } while (cursor);
 
-    return {
-      id: product.id,
-      name: product.name || "",
-      thumbnailUrl: product.pictures?.thumbnail ?? null,
-      coverUrl: product.pictures?.cover ?? null,
-      priceFormatted: pricingTier?.formatted ?? null,
-      priceValue:
-        typeof pricingTier?.value === "number" ? pricingTier.value : null,
-      currency: pricingTier?.currency ?? null,
-    };
+    return products;
   } catch {
     return null;
   }
@@ -107,6 +209,7 @@ export async function createChariowCheckout(params: {
   phoneNumber: string;
   phoneCountryCode: string;
   redirectUrl: string;
+  customMetadata?: Record<string, string>;
 }): Promise<
   | { ok: true; data: ChariowCheckoutResult }
   | { ok: false; status: number; message: string }
@@ -131,6 +234,7 @@ export async function createChariowCheckout(params: {
         country_code: params.phoneCountryCode.trim().toUpperCase(),
       },
       redirect_url: params.redirectUrl,
+      ...(params.customMetadata ? { custom_metadata: params.customMetadata } : {}),
     };
 
     const res = await fetch(`${CHARIOW_API_BASE}/checkout`, {
@@ -193,8 +297,10 @@ export async function createChariowCheckout(params: {
       sale_id?: string;
     }>(raw);
 
-    const checkoutUrl = data?.payment?.checkout_url || data?.checkout_url;
-    if (!checkoutUrl) {
+    const checkoutUrl = data?.payment?.checkout_url || data?.checkout_url || null;
+    const step = data?.step || "payment";
+    const saleId = data?.purchase?.id || data?.sale?.id || data?.sale_id || null;
+    if (!checkoutUrl && step === "payment") {
       return {
         ok: false,
         status: 502,
@@ -206,9 +312,8 @@ export async function createChariowCheckout(params: {
       ok: true,
       data: {
         checkoutUrl,
-        step: data?.step || "payment",
-        saleId:
-          data?.purchase?.id || data?.sale?.id || data?.sale_id || null,
+        step,
+        saleId,
       },
     };
   } catch {
@@ -248,6 +353,7 @@ export async function getChariowSale(
       currency?: string;
       customer?: { email?: string; first_name?: string };
       product?: { id?: string };
+      custom_metadata?: Record<string, unknown> | null;
     }>(raw);
 
     if (!sale?.id) return null;
@@ -271,6 +377,11 @@ export async function getChariowSale(
       customerEmail: sale.customer?.email ?? null,
       customerFirstName: sale.customer?.first_name ?? null,
       productId: sale.product?.id ?? null,
+      customMetadata: Object.fromEntries(
+        Object.entries(sale.custom_metadata ?? {}).flatMap(([key, value]) =>
+          typeof value === "string" ? [[key, value]] : [],
+        ),
+      ),
     };
   } catch {
     return null;

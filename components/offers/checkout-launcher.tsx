@@ -3,6 +3,7 @@
 import { motion } from "motion/react";
 import { useState, useSyncExternalStore } from "react";
 import { loadFunnelDraft, useIsClientHydrated } from "@/lib/bloom/funnel-storage";
+import type { CommerceMode } from "@/lib/bloom/commerce-mode";
 import type { OfferCode } from "@/lib/bloom/offers";
 
 interface CheckoutLauncherProps {
@@ -11,6 +12,20 @@ interface CheckoutLauncherProps {
   initialFirstName?: string;
   initialEmail?: string;
   variant?: "light" | "dark";
+  mode: CommerceMode;
+  nextTestRoute: "/offre-charisme" | "/confirmation";
+}
+
+interface TestOrderView {
+  id: string;
+  productCode: OfferCode;
+  productId: string;
+  productName: string;
+  productStatus: string;
+  verificationStatus: "created" | "verified" | "unavailable";
+  paymentStatus: "not_paid";
+  customer: { firstName: string; lastName: string | null; email: string };
+  createdAt: string;
 }
 
 interface CheckoutDraft {
@@ -99,6 +114,8 @@ export function CheckoutLauncher({
   initialFirstName = "",
   initialEmail = "",
   variant = "light",
+  mode,
+  nextTestRoute,
 }: CheckoutLauncherProps) {
   const hydrated = useIsClientHydrated();
   const checkoutDraft = useSyncExternalStore(
@@ -119,23 +136,25 @@ export function CheckoutLauncher({
   const [customEmail, setCustomEmail] = useState<string | null>(null);
   const [editingIdentity, setEditingIdentity] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [isVerifying, setIsVerifying] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [testOrder, setTestOrder] = useState<TestOrderView | null>(null);
 
   const firstName = customFirstName ?? resolvedInitialFirstName;
   const email = customEmail ?? resolvedInitialEmail;
-  const showIdentityFields = !hasKnownIdentity || editingIdentity;
+  const showIdentityFields = mode === "live" && (!hasKnownIdentity || editingIdentity);
 
   const activeCountry =
     COUNTRY_OPTIONS.find((c) => c.code === checkoutDraft.phoneCountryCode) ||
     COUNTRY_OPTIONS[0];
 
   const isDark = variant === "dark";
-  const borderClass = isDark ? "border-[#D8CFC0]/25" : "border-[#D8CFC0]";
-  const labelClass = isDark ? "text-[#F3EFE6]/85" : "text-[#1C1A17]";
+  const borderClass = isDark ? "border-[#D8CFC0]/20" : "border-[#D8CFC0]";
+  const labelClass = isDark ? "text-[#F3EFE6]/80" : "text-[#1C1A17]/80";
   const inputClass = isDark
-    ? "border-[#D8CFC0]/25 text-[#F3EFE6] placeholder:text-[#F3EFE6]/35 focus:border-[#D9805F]"
-    : "border-[#D8CFC0] text-[#1C1A17] placeholder:text-[#1C1A17]/35 focus:border-[#B84A2E]";
-  const selectBgClass = isDark ? "bg-[#1C1A17]" : "bg-[#F3EFE6]";
+    ? "rounded-xl border border-[#D8CFC0]/20 bg-[#1C1A17]/60 px-3.5 py-2.5 text-sm text-[#F3EFE6] placeholder:text-[#F3EFE6]/35 transition-colors focus:border-[#D9805F] focus:outline-none"
+    : "rounded-xl border border-[#D8CFC0] bg-[#F3EFE6]/60 px-3.5 py-2.5 text-sm text-[#1C1A17] placeholder:text-[#1C1A17]/35 transition-colors focus:border-[#B84A2E] focus:outline-none";
+  const selectBgClass = isDark ? "bg-[#1C1A17]" : "bg-[#FAF7F0]";
 
   async function handleCheckout(e: React.FormEvent) {
     e.preventDefault();
@@ -149,16 +168,45 @@ export function CheckoutLauncher({
     }
 
     const cleanedPhone = checkoutDraft.phoneNumber.replace(/[\s.-]+/g, "");
-    if (!/^[0-9+]{6,18}$/.test(cleanedPhone)) {
-      setError(
-        "Indique un numéro de téléphone valide (chiffres uniquement, sans indicatif).",
-      );
+    if (mode === "live" && !/^[0-9+]{6,18}$/.test(cleanedPhone)) {
+      setError("Indique un numéro de téléphone valide (chiffres uniquement, sans indicatif).");
       return;
     }
 
     setIsLoading(true);
 
     try {
+      if (mode === "test") {
+        const response = await fetch("/api/test-orders", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({
+            productCode,
+            lastName: checkoutDraft.lastName.trim(),
+          }),
+        });
+        const data = (await response.json()) as {
+          testOrder?: TestOrderView;
+          error?: string;
+        };
+
+        if (!response.ok || !data.testOrder) {
+          setError(data.error || "Impossible de créer la commande de test.");
+          setIsLoading(false);
+          return;
+        }
+
+        setTestOrder(data.testOrder);
+        setIsLoading(false);
+        return;
+      }
+
+      if (mode !== "live") {
+        setError("Les actions commerciales sont désactivées dans cet environnement.");
+        setIsLoading(false);
+        return;
+      }
+
       const response = await fetch("/api/chariow/checkout", {
         method: "POST",
         headers: { "content-type": "application/json" },
@@ -193,8 +241,120 @@ export function CheckoutLauncher({
     }
   }
 
+  async function handleVerifyTestOrder() {
+    if (!testOrder || isVerifying) return;
+    setError(null);
+    setIsVerifying(true);
+
+    try {
+      const response = await fetch(
+        `/api/test-orders/${encodeURIComponent(testOrder.id)}/verify`,
+        { method: "POST" },
+      );
+      const data = (await response.json()) as {
+        testOrder?: TestOrderView;
+        error?: string;
+      };
+
+      if (data.testOrder) setTestOrder(data.testOrder);
+      if (!response.ok) {
+        setError(data.error || "La vérification de test a échoué.");
+        setIsVerifying(false);
+        return;
+      }
+
+      setIsVerifying(false);
+    } catch {
+      setError("Connexion interrompue pendant la vérification de test.");
+      setIsVerifying(false);
+    }
+  }
+
+  const testOrderNextHref = testOrder
+    ? `${nextTestRoute}?test_order=${encodeURIComponent(testOrder.id)}`
+    : null;
+
   return (
-    <form onSubmit={handleCheckout} className="space-y-5">
+    <div className="space-y-5">
+      {mode === "test" && testOrder ? (
+        <section
+          aria-live="polite"
+          className={`space-y-4 rounded-xl border p-4 sm:p-5 ${
+            isDark
+              ? "border-[#D9805F]/35 bg-[#1C1A17]/45"
+              : "border-[#B84A2E]/25 bg-[#F3EFE6]/70"
+          }`}
+        >
+          <div className="space-y-1">
+            <p className={`text-xs font-semibold uppercase tracking-[0.16em] ${isDark ? "text-[#D9805F]" : "text-[#B84A2E]"}`}>
+              Commande de test · non payée
+            </p>
+            <h3 className={`font-serif text-xl ${isDark ? "text-[#F3EFE6]" : "text-[#1C1A17]"}`}>
+              {testOrder.productName}
+            </h3>
+          </div>
+
+          <dl className={`grid gap-2 text-xs leading-relaxed ${isDark ? "text-[#F3EFE6]/75" : "text-[#1C1A17]/75"}`}>
+            <div className="flex flex-wrap gap-x-2">
+              <dt className="font-medium">Référence test :</dt>
+              <dd className="break-all">{testOrder.id}</dd>
+            </div>
+            <div className="flex flex-wrap gap-x-2">
+              <dt className="font-medium">Produit Chariow :</dt>
+              <dd>{testOrder.productId} · {testOrder.productStatus}</dd>
+            </div>
+            <div className="flex flex-wrap gap-x-2">
+              <dt className="font-medium">Client de la session :</dt>
+              <dd>{testOrder.customer.firstName}{testOrder.customer.lastName ? ` ${testOrder.customer.lastName}` : ""} · {testOrder.customer.email}</dd>
+            </div>
+            <div className="flex flex-wrap gap-x-2">
+              <dt className="font-medium">État de paiement :</dt>
+              <dd>non payé — simulation uniquement</dd>
+            </div>
+            <div className="flex flex-wrap gap-x-2">
+              <dt className="font-medium">Vérification :</dt>
+              <dd>{testOrder.verificationStatus === "verified" ? "produit confirmé" : testOrder.verificationStatus === "unavailable" ? "produit indisponible" : "à vérifier"}</dd>
+            </div>
+          </dl>
+
+          {error && (
+            <p role="alert" className={`text-sm ${isDark ? "text-[#D9805F]" : "text-[#B84A2E]"}`}>
+              {error}
+            </p>
+          )}
+
+          <p className={`text-xs leading-relaxed ${isDark ? "text-[#F3EFE6]/60" : "text-[#1C1A17]/60"}`}>
+            Aucune transaction, aucun email de livraison et aucun Pulse ne sont déclenchés par cette simulation.
+          </p>
+
+          {testOrder.verificationStatus === "verified" ? (
+            <a
+              href={testOrderNextHref || nextTestRoute}
+              className={`inline-flex min-h-[48px] w-full items-center justify-center rounded-full px-6 py-3 text-sm font-medium transition-colors sm:w-auto ${
+                isDark
+                  ? "bg-[#D9805F] text-[#1C1A17] hover:bg-[#F3EFE6]"
+                  : "bg-[#B84A2E] text-[#F3EFE6] hover:bg-[#1C1A17]"
+              }`}
+            >
+              Continuer le parcours de test →
+            </a>
+          ) : (
+            <button
+              type="button"
+              onClick={handleVerifyTestOrder}
+              disabled={isVerifying || testOrder.verificationStatus === "unavailable"}
+              className={`inline-flex min-h-[48px] w-full cursor-pointer items-center justify-center rounded-full border px-6 py-3 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto ${
+                isDark
+                  ? "border-[#D9805F]/50 text-[#F3EFE6] hover:bg-[#F3EFE6]/10"
+                  : "border-[#B84A2E]/45 text-[#1C1A17] hover:bg-[#B84A2E]/[0.06]"
+              }`}
+            >
+              {isVerifying ? "Vérification en lecture seule…" : "Vérifier la commande de test"}
+            </button>
+          )}
+        </section>
+      ) : (
+      <form onSubmit={handleCheckout} className="space-y-5">
       {hasKnownIdentity && !showIdentityFields && (
         <div
           className={`flex flex-wrap items-center justify-between gap-2 border-y ${borderClass} py-3 text-xs ${
@@ -202,7 +362,7 @@ export function CheckoutLauncher({
           }`}
         >
           <span>
-            Livraison prévue pour{" "}
+              {mode === "test" ? "Identité de la session de test : " : "Livraison prévue pour "}
             <strong className={isDark ? "text-[#F3EFE6]" : "text-[#1C1A17]"}>
               {firstName}
             </strong>{" "}
@@ -236,7 +396,7 @@ export function CheckoutLauncher({
                 value={firstName}
                 onChange={(e) => setCustomFirstName(e.target.value)}
                 placeholder="Ton prénom"
-                className={`w-full border-b bg-transparent py-2.5 text-sm focus:outline-none ${inputClass}`}
+                className={`w-full ${inputClass}`}
               />
             </div>
 
@@ -255,7 +415,7 @@ export function CheckoutLauncher({
                 value={email}
                 onChange={(e) => setCustomEmail(e.target.value)}
                 placeholder="nom@exemple.com"
-                className={`w-full border-b bg-transparent py-2.5 text-sm focus:outline-none ${inputClass}`}
+                className={`w-full ${inputClass}`}
               />
             </div>
           </>
@@ -266,7 +426,7 @@ export function CheckoutLauncher({
             htmlFor={`checkout-lastname-${productCode}`}
             className={`block text-xs font-medium ${labelClass}`}
           >
-            Nom *
+                {mode === "test" ? "Nom de famille du client test *" : "Nom *"}
           </label>
           <input
             id={`checkout-lastname-${productCode}`}
@@ -281,10 +441,11 @@ export function CheckoutLauncher({
               })
             }
             placeholder="Ton nom de famille"
-            className={`w-full border-b bg-transparent py-2.5 text-sm focus:outline-none ${inputClass}`}
+            className={`w-full ${inputClass}`}
           />
         </div>
 
+        {mode === "live" && <>
         <div className="space-y-1.5">
           <label
             htmlFor={`checkout-country-${productCode}`}
@@ -301,7 +462,7 @@ export function CheckoutLauncher({
                 phoneCountryCode: e.target.value,
               })
             }
-            className={`w-full border-b py-2.5 text-sm focus:outline-none ${selectBgClass} ${inputClass}`}
+            className={`w-full ${selectBgClass} ${inputClass}`}
           >
             {COUNTRY_OPTIONS.map((country) => (
               <option key={country.code} value={country.code}>
@@ -332,7 +493,7 @@ export function CheckoutLauncher({
               })
             }
             placeholder={activeCountry.placeholder}
-            className={`w-full border-b bg-transparent py-2.5 text-sm focus:outline-none ${inputClass}`}
+            className={`w-full ${inputClass}`}
           />
           <p
             className={`text-[0.6875rem] ${
@@ -342,6 +503,7 @@ export function CheckoutLauncher({
             Format local sans l’indicatif (ex. {activeCountry.placeholder}).
           </p>
         </div>
+        </>}
       </div>
 
       {error && (
@@ -355,7 +517,7 @@ export function CheckoutLauncher({
 
       <motion.button
         type="submit"
-        disabled={isLoading}
+        disabled={isLoading || mode === "disabled" || (mode === "test" && !hasKnownIdentity)}
         whileHover={isLoading ? undefined : { y: -1 }}
         whileTap={isLoading ? undefined : { scale: 0.985 }}
         transition={{ duration: 0.18 }}
@@ -366,7 +528,11 @@ export function CheckoutLauncher({
         }`}
       >
         <span>
-          {isLoading ? "Redirection sécurisée vers Chariow…" : ctaLabel}
+          {isLoading
+            ? mode === "test"
+              ? "Création de la commande test…"
+              : "Redirection sécurisée vers Chariow…"
+            : ctaLabel}
         </span>
         {!isLoading && <span aria-hidden="true">→</span>}
       </motion.button>
@@ -376,9 +542,14 @@ export function CheckoutLauncher({
           isDark ? "text-[#F3EFE6]/60" : "text-[#1C1A17]/65"
         }`}
       >
-        Paiement sécurisé via Chariow (Mobile Money & carte bancaire). Accès
-        envoyé immédiatement par email après validation.
+        {mode === "test"
+          ? "Mode test : les informations client servent uniquement à vérifier le tunnel. Aucun paiement ni aucune livraison ne sont envoyés à Chariow."
+          : mode === "live"
+            ? "Paiement sécurisé via Chariow (Mobile Money & carte bancaire). L’accès est envoyé après confirmation du paiement."
+            : "Les actions commerciales sont désactivées dans cet environnement."}
       </p>
-    </form>
+      </form>
+      )}
+    </div>
   );
 }

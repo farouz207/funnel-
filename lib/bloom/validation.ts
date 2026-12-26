@@ -111,3 +111,18 @@ export const privacyRequestSchema = z.object({
 });
 
 export type PrivacyRequestInput = z.infer<typeof privacyRequestSchema>;
+
+export const testOrderCreateSchema = z.object({
+  productCode: z.enum(["guide", "charisme"]).optional(),
+  productId: z.string().regex(/^prd_[a-z0-9]+$/i).optional(),
+  lastName: z
+    .string()
+    .trim()
+    .min(2, "Indique le nom de famille du client test.")
+    .max(80)
+    .optional(),
+}).refine((data) => Boolean(data.productCode) !== Boolean(data.productId), {
+  message: "Indique un code d’offre ou un identifiant produit Chariow autorisé.",
+});
+
+export type TestOrderCreateInput = z.infer<typeof testOrderCreateSchema>;

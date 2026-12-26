@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { CheckoutLauncher } from "@/components/offers/checkout-launcher";
 import { MobileStickyCta } from "@/components/offers/mobile-sticky-cta";
+import { ProductCover } from "@/components/catalog/product-cover";
+import { BloomHeader } from "@/components/ui/bloom-header";
 import { Reveal } from "@/components/ui/reveal";
+import { getCommerceMode } from "@/lib/bloom/commerce-mode";
 import {
   formatOfferPrice,
   getChariowProductId,
@@ -10,6 +13,7 @@ import {
 } from "@/lib/bloom/offers";
 import { getSessionContactProfile } from "@/lib/bloom/orders";
 import { getChariowProduct } from "@/lib/chariow/client";
+import { getExactProductCoverUrl } from "@/lib/bloom/product-assets";
 
 export const dynamic = "force-dynamic";
 
@@ -27,106 +31,66 @@ export default async function OffreGuidePage() {
   ]);
 
   const config = OFFERS_CONFIG.guide;
+  const commerceMode = getCommerceMode();
   const displayPrice = formatOfferPrice({
     priceValue: chariowProduct?.priceValue,
     currency: chariowProduct?.currency,
     fallbackFormatted: config.defaultPriceFormatted,
   });
-  const visualUrl =
-    chariowProduct?.thumbnailUrl || chariowProduct?.coverUrl || null;
+  const visualUrl = productId && chariowProduct?.id === productId
+    ? getExactProductCoverUrl(productId, chariowProduct)
+    : null;
 
   return (
     <div className="min-h-dvh bg-[#F3EFE6] pb-24 text-[#1C1A17] md:pb-0">
-      <div className="mx-auto max-w-[1040px] px-4 py-6 sm:px-10 sm:py-10">
-        <header className="flex items-center justify-between border-b border-[#D8CFC0] pb-4">
-          <span className="text-xs font-medium uppercase tracking-[0.26em] text-[#1C1A17]">
-            Bloom
-          </span>
-          <Link
-            href="/webinaire"
-            className="text-xs text-[#1C1A17]/65 underline decoration-[#D8CFC0] underline-offset-4 transition-colors hover:text-[#B84A2E]"
-          >
-            Revenir à la vidéo
-          </Link>
-        </header>
+      <div className="mx-auto max-w-[1020px] px-5 py-6 sm:px-10 sm:py-10">
+        <BloomHeader
+          stage="guide"
+          theme="light"
+          rightAction={{
+            href: "/webinaire",
+            label: "Revenir à la vidéo",
+          }}
+        />
 
         <main className="grid grid-cols-1 gap-8 py-6 md:grid-cols-12 md:items-start md:gap-14 md:py-14">
-          {/* Colonne gauche sticky sur desktop uniquement */}
+          {/* Colonne gauche sticky sur desktop : visuel 1:1 épuré */}
           <aside className="hidden md:sticky md:top-10 md:col-span-5 md:block">
             <Reveal>
-              {visualUrl ? (
-                <div className="overflow-hidden rounded-2xl border border-[#D8CFC0] bg-[#EAE3D5]/70 p-4">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={visualUrl}
-                    alt={config.title}
-                    className="aspect-square w-full rounded-xl object-contain"
-                  />
-                </div>
-              ) : (
-                <div className="flex aspect-[4/5] flex-col justify-between rounded-2xl border border-[#D8CFC0] bg-[#1C1A17] p-8 text-[#F3EFE6]">
-                  <span className="text-[0.6875rem] uppercase tracking-[0.24em] text-[#D9805F]">
-                    Édition Bloom
-                  </span>
-                  <div className="space-y-3">
-                    <p className="font-serif text-3xl leading-tight">
-                      {config.title}
-                    </p>
-                    <p className="text-xs leading-relaxed text-[#F3EFE6]/70">
-                      {config.subtitle}
-                    </p>
-                  </div>
-                  <span className="border-t border-[#D8CFC0]/20 pt-4 text-[0.6875rem] uppercase tracking-[0.2em] text-[#F3EFE6]/55">
-                    Édition numérique Bloom
-                  </span>
-                </div>
-              )}
+              <ProductCover productId={productId ?? "guide"} productName={chariowProduct?.name ?? config.title} src={visualUrl} className="rounded-2xl" />
 
               <ul className="mt-6 divide-y divide-[#D8CFC0] border-y border-[#D8CFC0] text-xs text-[#1C1A17]/75">
                 {config.reassurancePoints.map((point) => (
-                  <li key={point} className="flex items-center gap-3 py-3">
-                    <span
-                      aria-hidden="true"
-                      className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#B84A2E]"
-                    />
-                    <span>{point}</span>
+                  <li key={point} className="py-3">
+                    {point}
                   </li>
                 ))}
               </ul>
             </Reveal>
           </aside>
 
-          {/* Colonne droite (mobile-first : titre + prix + visuel compact tout en haut) */}
-          <div className="space-y-9 md:col-span-7 md:space-y-12">
-            {/* 1. Ouverture + aperçu immédiat mobile */}
+          {/* Colonne droite */}
+          <div className="space-y-10 md:col-span-7 md:space-y-12">
+            {/* 1. Ouverture + bloc compact mobile */}
             <Reveal>
               <section className="space-y-5">
                 <div className="space-y-3">
                   <p className="text-xs font-medium uppercase tracking-[0.2em] text-[#B84A2E]">
-                    {config.eyebrow}
+                    Le guide pratique Bloom
                   </p>
-                  <h1 className="font-serif text-[2rem] leading-[1.1] tracking-[-0.015em] text-[#1C1A17] sm:text-[2.85rem]">
+                  <h1 className="font-serif text-[2.15rem] leading-[1.08] tracking-[-0.015em] text-[#1C1A17] sm:text-[3rem]">
                     {config.title}
                   </h1>
-                  <p className="text-[0.95rem] leading-relaxed text-[#1C1A17]/80 sm:text-[1.0625rem]">
+                  <p className="text-[0.96875rem] leading-[1.68] text-[#1C1A17]/80 sm:text-[1.0625rem]">
                     {config.subtitle}
                   </p>
                 </div>
 
-                {/* Carte compacte Mobile : couverture + prix + action rapide */}
-                <div className="flex items-center gap-4 rounded-2xl border border-[#D8CFC0] bg-[#FAF7F0] p-3.5 md:hidden">
-                  {visualUrl && (
-                    <div className="h-24 w-24 shrink-0 overflow-hidden rounded-xl border border-[#D8CFC0] bg-[#EAE3D5]/70 p-1">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={visualUrl}
-                        alt={config.title}
-                        className="h-full w-full rounded-lg object-contain"
-                      />
-                    </div>
-                  )}
+                {/* Aperçu compact Mobile : photo 1:1 + prix + action directe */}
+                <div className="flex items-center gap-4 border-y border-[#D8CFC0] py-4 md:hidden">
+                  <div className="w-20 shrink-0"><ProductCover productId={productId ?? "guide"} productName={chariowProduct?.name ?? config.title} src={visualUrl} /></div>
                   <div className="min-w-0 flex-1 space-y-2">
-                    <div className="flex flex-wrap items-baseline gap-2">
+                    <div className="flex flex-wrap items-baseline gap-2.5">
                       <span className="font-serif text-2xl text-[#1C1A17]">
                         {displayPrice}
                       </span>
@@ -135,11 +99,11 @@ export default async function OffreGuidePage() {
                       </span>
                     </div>
                     <p className="text-xs leading-snug text-[#1C1A17]/70">
-                      Accès immédiat par email · Paiement Mobile Money & carte
+                      Accès immédiat par email · Mobile Money & carte
                     </p>
                     <a
                       href="#commander-guide"
-                      className="inline-flex min-h-[40px] items-center justify-center gap-2 rounded-full bg-[#B84A2E] px-4 py-2 text-xs font-medium text-[#F3EFE6] transition-colors active:bg-[#1C1A17]"
+                      className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-full bg-[#B84A2E] px-5 py-2 text-xs font-medium text-[#F3EFE6] transition-colors active:bg-[#1C1A17]"
                     >
                       <span>Obtenir — {displayPrice}</span>
                       <span aria-hidden="true">↓</span>
@@ -147,23 +111,26 @@ export default async function OffreGuidePage() {
                   </div>
                 </div>
 
-                {/* Bouton d'ancrage desktop */}
-                <div className="hidden pt-1 md:block">
+                {/* Ancrage desktop */}
+                <div className="hidden flex-wrap items-center gap-4 pt-1 md:flex">
                   <a
                     href="#commander-guide"
-                    className="inline-flex items-center gap-2 rounded-full border border-[#B84A2E]/35 px-6 py-2.5 text-xs font-medium uppercase tracking-[0.16em] text-[#B84A2E] transition-colors hover:bg-[#B84A2E] hover:text-[#F3EFE6]"
+                    className="inline-flex min-h-[50px] items-center gap-3 rounded-full bg-[#1C1A17] px-8 py-3 text-sm font-medium text-[#F3EFE6] transition-all hover:-translate-y-0.5 hover:bg-[#B84A2E]"
                   >
                     <span>Obtenir — {displayPrice}</span>
                     <span aria-hidden="true">↓</span>
                   </a>
+                  <span className="text-sm text-[#1C1A17]/45 line-through">
+                    {config.anchorPriceFormatted}
+                  </span>
                 </div>
               </section>
             </Reveal>
 
-            {/* 2. Les 7 grands thèmes */}
+            {/* 2. Sommaire / 7 grands thèmes (table des matières éditoriale sans cartes empilées) */}
             <Reveal delay={0.06}>
-              <section className="space-y-4 border-t border-[#D8CFC0] pt-7">
-                <div className="space-y-1.5">
+              <section className="space-y-4 border-t border-[#D8CFC0] pt-8">
+                <div className="space-y-1">
                   <h2 className="font-serif text-xl text-[#1C1A17] sm:text-2xl">
                     {config.themesHeading}
                   </h2>
@@ -174,11 +141,11 @@ export default async function OffreGuidePage() {
                   )}
                 </div>
 
-                <div className="grid grid-cols-1 gap-x-8 border-t border-[#D8CFC0] sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-x-10 border-t border-[#D8CFC0] sm:grid-cols-2">
                   {config.themes.map((theme, idx) => (
                     <div
                       key={theme.number}
-                      className={`flex items-baseline gap-3.5 border-b border-[#D8CFC0] py-3 ${
+                      className={`flex items-baseline gap-3.5 border-b border-[#D8CFC0] py-3.5 ${
                         idx === config.themes.length - 1 ? "sm:col-span-2" : ""
                       }`}
                     >
@@ -202,10 +169,10 @@ export default async function OffreGuidePage() {
                 </h2>
                 <ul className="divide-y divide-[#D8CFC0] border-y border-[#D8CFC0] text-sm text-[#1C1A17]/85">
                   {config.benefits.map((benefit) => (
-                    <li key={benefit} className="flex items-start gap-3 py-3">
+                    <li key={benefit} className="flex items-start gap-3 py-3.5">
                       <span
                         aria-hidden="true"
-                        className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#B84A2E]"
+                        className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#B84A2E]"
                       />
                       <span className="leading-relaxed">{benefit}</span>
                     </li>
@@ -221,31 +188,36 @@ export default async function OffreGuidePage() {
                 className="scroll-mt-6 space-y-6 rounded-2xl border border-[#D8CFC0] bg-[#FAF7F0] p-5 sm:p-8"
               >
                 <div className="space-y-2 border-b border-[#D8CFC0] pb-5">
-                  <p className="text-xs font-medium uppercase tracking-[0.2em] text-[#B84A2E]">
-                    Finaliser ta commande
-                  </p>
                   <div className="flex flex-wrap items-baseline gap-3">
-                    <span className="text-base text-[#1C1A17]/45 line-through">
-                      {config.anchorPriceFormatted}
-                    </span>
                     <span className="font-serif text-3xl text-[#1C1A17] sm:text-4xl">
                       {displayPrice}
                     </span>
-                    <span className="rounded-full bg-[#B84A2E]/10 px-3 py-0.5 text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-[#B84A2E]">
-                      Offre actuelle
+                    <span className="text-base text-[#1C1A17]/45 line-through">
+                      {config.anchorPriceFormatted}
                     </span>
                   </div>
                   <p className="text-xs leading-relaxed text-[#1C1A17]/65">
-                    Livraison numérique immédiate par email · Exercices et plan
-                    d’action inclus.
+                    {commerceMode === "test"
+                      ? "Mode test : aucune transaction ni livraison ne sera déclenchée."
+                      : commerceMode === "live"
+                        ? "Accès numérique envoyé après confirmation du paiement · Exercices et plan d’action inclus."
+                        : "Les paiements sont temporairement désactivés dans cet environnement."}
                   </p>
                 </div>
 
                 <CheckoutLauncher
                   productCode="guide"
-                  ctaLabel={`Obtenir — ${displayPrice}`}
+                  ctaLabel={
+                    commerceMode === "test"
+                      ? "Créer une commande de test"
+                      : commerceMode === "live"
+                        ? `Obtenir — ${displayPrice}`
+                        : "Paiement désactivé"
+                  }
                   initialFirstName={profile?.firstName}
                   initialEmail={profile?.email}
+                  mode={commerceMode}
+                  nextTestRoute="/offre-charisme"
                 />
               </section>
             </Reveal>
@@ -266,7 +238,20 @@ export default async function OffreGuidePage() {
         targetId="commander-guide"
         priceFormatted={displayPrice}
         anchorPriceFormatted={config.anchorPriceFormatted}
-        ctaLabel={`Obtenir — ${displayPrice}`}
+        ctaLabel={
+          commerceMode === "test"
+            ? "Tester la commande"
+            : commerceMode === "live"
+              ? `Obtenir — ${displayPrice}`
+              : "Indisponible"
+        }
+        helperText={
+          commerceMode === "test"
+            ? "Simulation sans paiement ni livraison"
+            : commerceMode === "live"
+              ? "Accès après paiement"
+              : "Paiement désactivé"
+        }
         variant="light"
       />
     </div>

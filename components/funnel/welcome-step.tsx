@@ -51,43 +51,29 @@ export function WelcomeStep({ values, onChange, onNext }: WelcomeStepProps) {
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="space-y-6 sm:space-y-9">
-      <motion.header
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
-        className="space-y-3 sm:space-y-4"
-      >
-        <p className="text-xs font-medium uppercase tracking-[0.2em] text-[#B84A2E]">
-          3 questions · Moins de 2 minutes
-        </p>
-        <h1 className="font-serif text-[1.75rem] leading-[1.12] tracking-[-0.015em] text-[#1C1A17] sm:text-[2.75rem]">
+    <form onSubmit={handleSubmit} noValidate className="space-y-8 sm:space-y-10">
+      <header className="space-y-4">
+        <h1 className="font-serif text-[2rem] leading-[1.12] tracking-[-0.015em] text-[#1C1A17] sm:text-[2.85rem]">
           Et si tu commençais par{" "}
           <em className="italic font-normal text-[#B84A2E]">
             mieux te comprendre
           </em>{" "}
           ?
         </h1>
-        <p className="max-w-xl text-[0.9375rem] leading-relaxed text-[#1C1A17]/80 sm:text-[1.0625rem]">
-          Dis-nous en quelques mots ce que tu traverses aujourd’hui. À l’issue
-          des 3 questions, tu découvriras ton bilan personnalisé puis notre
-          présentation vidéo.
+        <p className="max-w-xl text-[0.96875rem] leading-[1.68] text-[#1C1A17]/80 sm:text-[1.0625rem]">
+          Trois questions simples pour situer ce que tu traverses aujourd’hui,
+          suivies d’une courte vidéo pensée pour toi. Cela prend moins de deux
+          minutes.
         </p>
-      </motion.header>
+      </header>
 
-      <motion.div
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.38, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
-        className="space-y-5 border-t border-[#D8CFC0] pt-5 sm:space-y-6 sm:pt-7"
-      >
-        {/* Prénom */}
+      <div className="space-y-6 border-t border-[#D8CFC0] pt-7">
         <div className="space-y-2">
           <label
             htmlFor="bloom-first-name"
             className="block text-sm font-medium text-[#1C1A17]"
           >
-            Prénom <span className="text-[#B84A2E]">*</span>
+            Comment t’appelles-tu ?
           </label>
           <input
             id="bloom-first-name"
@@ -107,26 +93,25 @@ export function WelcomeStep({ values, onChange, onNext }: WelcomeStepProps) {
               errors.firstName ? "bloom-first-name-error" : undefined
             }
             placeholder="Ton prénom"
-            className="w-full border-b border-[#D8CFC0] bg-transparent py-3 text-base text-[#1C1A17] placeholder:text-[#1C1A17]/35 transition-colors focus:border-[#B84A2E] focus:outline-none"
+            className="w-full border-b border-[#D8CFC0] bg-transparent py-2.5 text-base text-[#1C1A17] placeholder:text-[#1C1A17]/35 transition-colors focus:border-[#B84A2E] focus:outline-none"
           />
           {errors.firstName && (
             <p
               id="bloom-first-name-error"
               role="alert"
-              className="text-sm text-[#B84A2E]"
+              className="text-xs text-[#B84A2E]"
             >
               {errors.firstName}
             </p>
           )}
         </div>
 
-        {/* Email */}
         <div className="space-y-2">
           <label
             htmlFor="bloom-email"
             className="block text-sm font-medium text-[#1C1A17]"
           >
-            Adresse email <span className="text-[#B84A2E]">*</span>
+            À quelle adresse email pouvons-nous te répondre ?
           </label>
           <input
             id="bloom-email"
@@ -144,13 +129,13 @@ export function WelcomeStep({ values, onChange, onNext }: WelcomeStepProps) {
             aria-invalid={Boolean(errors.email)}
             aria-describedby={errors.email ? "bloom-email-error" : undefined}
             placeholder="nom@exemple.com"
-            className="w-full border-b border-[#D8CFC0] bg-transparent py-3 text-base text-[#1C1A17] placeholder:text-[#1C1A17]/35 transition-colors focus:border-[#B84A2E] focus:outline-none"
+            className="w-full border-b border-[#D8CFC0] bg-transparent py-2.5 text-base text-[#1C1A17] placeholder:text-[#1C1A17]/35 transition-colors focus:border-[#B84A2E] focus:outline-none"
           />
           {errors.email && (
             <p
               id="bloom-email-error"
               role="alert"
-              className="text-sm text-[#B84A2E]"
+              className="text-xs text-[#B84A2E]"
             >
               {errors.email}
             </p>
@@ -172,59 +157,68 @@ export function WelcomeStep({ values, onChange, onNext }: WelcomeStepProps) {
             onChange={(e) => onChange({ ...values, website: e.target.value })}
           />
         </div>
-      </motion.div>
+      </div>
 
       {/* Consentement marketing séparé & facultatif */}
-      <motion.div
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.38, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
-        className="space-y-4 border-t border-[#D8CFC0] pt-6"
-      >
-        <label className="flex cursor-pointer items-start gap-3.5 text-sm leading-relaxed text-[#1C1A17]/85">
+      <div className="space-y-3 border-t border-[#D8CFC0] pt-6">
+        <label className="flex cursor-pointer items-start gap-3 text-sm leading-relaxed text-[#1C1A17]/80">
           <input
             type="checkbox"
             checked={values.marketingConsent}
             onChange={(e) =>
               onChange({ ...values, marketingConsent: e.target.checked })
             }
-            className="mt-1 h-4 w-4 shrink-0 cursor-pointer accent-[#B84A2E]"
+            className="sr-only"
           />
+          <span
+            aria-hidden="true"
+            className={`mt-1 flex h-4 w-4 shrink-0 items-center justify-center rounded border transition-colors ${
+              values.marketingConsent
+                ? "border-[#B84A2E] bg-[#B84A2E] text-[#F3EFE6]"
+                : "border-[#1C1A17]/35 bg-transparent"
+            }`}
+          >
+            {values.marketingConsent && (
+              <svg
+                viewBox="0 0 12 12"
+                className="h-2.5 w-2.5 stroke-current"
+                fill="none"
+                strokeWidth="2"
+              >
+                <path d="M2.5 6.2L5 8.7L9.5 3.5" />
+              </svg>
+            )}
+          </span>
           <span>
             J’accepte de recevoir par email des conseils et propositions de
-            Bloom (facultatif, modifiable ou résiliable à tout moment).
+            Bloom (facultatif, modifiable à tout moment).
           </span>
         </label>
 
-        <p className="text-xs leading-relaxed text-[#1C1A17]/60">
-          Tes réponses restent strictement confidentielles.{" "}
+        <p className="text-xs leading-relaxed text-[#1C1A17]/55">
+          Tes réponses restent confidentielles.{" "}
           <Link
             href="/confidentialite"
-            className="underline decoration-[#D8CFC0] underline-offset-4 transition-colors hover:text-[#B84A2E] hover:decoration-[#B84A2E]"
+            className="underline decoration-[#D8CFC0] underline-offset-4 transition-colors hover:text-[#B84A2E]"
           >
-            Confidentialité et exercice de tes droits
+            Confidentialité et droits
           </Link>
           .
         </p>
-      </motion.div>
+      </div>
 
-      <motion.div
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.38, delay: 0.22, ease: [0.22, 1, 0.36, 1] }}
-        className="pt-1"
-      >
+      <div>
         <motion.button
           type="submit"
           whileHover={{ y: -1 }}
           whileTap={{ scale: 0.985 }}
           transition={{ duration: 0.18 }}
-          className="inline-flex min-h-[52px] w-full cursor-pointer items-center justify-center gap-3 rounded-full bg-[#1C1A17] px-9 py-3.5 text-sm font-medium tracking-wide text-[#F3EFE6] transition-colors hover:bg-[#B84A2E] sm:w-auto"
+          className="inline-flex min-h-[52px] w-full cursor-pointer items-center justify-center gap-3 rounded-full bg-[#1C1A17] px-9 py-3.5 text-sm font-medium text-[#F3EFE6] transition-colors hover:bg-[#B84A2E] sm:w-auto"
         >
-          <span>Commencer le parcours</span>
+          <span>Commençons</span>
           <span aria-hidden="true">→</span>
         </motion.button>
-      </motion.div>
+      </div>
     </form>
   );
 }

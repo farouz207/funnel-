@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import { WelcomePageClient } from "@/components/funnel/steps/welcome-page-client";
+import { SmartFunnelClient } from "@/components/funnel/smart-funnel-client";
 
 export const metadata: Metadata = {
   title: "Parcours personnel",
   description:
-    "Prends quelques instants pour mieux comprendre ce qui freine ton expression et découvrir des pistes adaptées.",
+    "Réponds à quatre questions et découvre un parcours pédagogique adapté à tes priorités.",
 };
 
 export default function ParcoursPage() {
-  return <WelcomePageClient />;
+  return <SmartFunnelClient />;
 }

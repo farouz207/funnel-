@@ -31,6 +31,7 @@ vi.mock("@/lib/chariow/client", () => ({
 
 import { POST as checkoutPost } from "@/app/api/chariow/checkout/route";
 import { POST as webhookPost } from "@/app/api/webhooks/chariow/route";
+import { createChariowCheckout } from "@/lib/chariow/client";
 
 describe("Chariow webhook helpers", () => {
   it("verifies valid sha256 HMAC signature and rejects tampered payload", () => {
@@ -74,9 +75,33 @@ describe("Chariow API routes", () => {
     process.env.CHARIOW_GUIDE_PRODUCT_ID = "prd_guide_01";
     process.env.CHARIOW_CHARISME_PRODUCT_ID = "prd_charisme_02";
     process.env.NEXT_PUBLIC_APP_URL = "https://bloom.example.com";
+    process.env.BLOOM_PAYMENTS_ENABLED = "false";
   });
 
-  it("POST /api/chariow/checkout returns checkoutUrl for valid request", async () => {
+  it("POST /api/chariow/checkout refuses to start a real checkout while payments are disabled", async () => {
+    const req = new NextRequest("http://localhost/api/chariow/checkout", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        "x-forwarded-for": "10.0.0.9",
+      },
+      body: JSON.stringify({
+        productCode: "guide",
+        firstName: "Amina",
+        lastName: "Diallo",
+        phoneNumber: "0102030405",
+        phoneCountryCode: "CI",
+        email: "amina@example.com",
+      }),
+    });
+
+    const res = await checkoutPost(req);
+    expect(res.status).toBe(503);
+    expect(createChariowCheckout).not.toHaveBeenCalled();
+  });
+
+  it("POST /api/chariow/checkout retains the live path behind an explicit flag", async () => {
+    process.env.BLOOM_PAYMENTS_ENABLED = "true";
     mockInsert.mockResolvedValueOnce({ error: null });
 
     const req = new NextRequest("http://localhost/api/chariow/checkout", {
@@ -101,7 +126,21 @@ describe("Chariow API routes", () => {
     expect(json.checkoutUrl).toBe("https://checkout.chariow.com/session/123");
   });
 
-  it("POST /api/webhooks/chariow rejects invalid signature and accepts signed Pulse", async () => {
+  it("POST /api/webhooks/chariow acknowledges but ignores pulses while payments are disabled", async () => {
+    const req = new NextRequest("http://localhost/api/webhooks/chariow", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ event: "successful.sale" }),
+    });
+
+    const res = await webhookPost(req);
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({ processed: false, reason: "payments_disabled" });
+    expect(mockRpc).not.toHaveBeenCalled();
+  });
+
+  it("POST /api/webhooks/chariow rejects invalid signature and accepts signed Pulse when enabled", async () => {
+    process.env.BLOOM_PAYMENTS_ENABLED = "true";
     const payload = JSON.stringify({
       event: "successful.sale",
       data: {
@@ -154,5 +193,79 @@ describe("Chariow API routes", () => {
         p_order_status: "paid",
       }),
     );
+  });
+
+  it("accepts the documented top-level sale Pulse payload", async () => {
+    process.env.BLOOM_PAYMENTS_ENABLED = "true";
+    const payload = JSON.stringify({
+      event: "successful.sale",
+      sale: {
+        id: "sale_flat_123",
+        status: "completed",
+        amount: { value: 19900, currency: "XOF" },
+      },
+      customer: { email: "Amina@Example.com", first_name: "Amina" },
+      product: { id: "prd_guide_01" },
+    });
+    const signature = crypto
+      .createHmac("sha256", process.env.CHARIOW_WEBHOOK_SECRET!)
+      .update(payload, "utf8")
+      .digest("hex");
+    mockRpc.mockResolvedValueOnce({ data: [{ order_id: "o2" }], error: null });
+
+    const request = new NextRequest("http://localhost/api/webhooks/chariow", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        "x-chariow-signature": `sha256=${signature}`,
+        "x-pulse-event": "successful.sale",
+      },
+      body: payload,
+    });
+
+    const response = await webhookPost(request);
+    expect(response.status).toBe(200);
+    expect(mockRpc).toHaveBeenCalledWith(
+      "record_chariow_order_event",
+      expect.objectContaining({
+        p_external_order_id: "sale_flat_123",
+        p_product_code: "guide",
+        p_amount_minor: 19900,
+        p_currency: "XOF",
+      }),
+    );
+  });
+
+  it("ignores Chariow sample Pulse deliveries instead of storing them as real orders", async () => {
+    process.env.BLOOM_PAYMENTS_ENABLED = "true";
+    const payload = JSON.stringify({
+      event: "successful.sale",
+      sale: {
+        id: "test_sale_123",
+        status: "completed",
+        amount: { value: 19900, currency: "XOF" },
+      },
+      customer: { email: "sample@example.com", first_name: "Sample" },
+      product: { id: "prd_guide_01" },
+    });
+    const signature = crypto
+      .createHmac("sha256", process.env.CHARIOW_WEBHOOK_SECRET!)
+      .update(payload, "utf8")
+      .digest("hex");
+
+    const request = new NextRequest("http://localhost/api/webhooks/chariow", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        "x-chariow-signature": `sha256=${signature}`,
+        "x-pulse-event": "successful.sale",
+      },
+      body: payload,
+    });
+
+    const response = await webhookPost(request);
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({ ignored: true, testPulse: true });
+    expect(mockRpc).not.toHaveBeenCalled();
   });
 });

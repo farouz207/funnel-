@@ -10,29 +10,26 @@ interface EmpathyViewProps {
 
 export function EmpathyView({ message }: EmpathyViewProps) {
   return (
-    <section aria-live="polite" className="space-y-9 py-2 sm:py-4">
+    <section aria-live="polite" className="space-y-8 py-2 sm:space-y-10 sm:py-4">
       <motion.header
-        initial={{ opacity: 0, y: 10 }}
+        initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
-        className="space-y-3"
+        transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
+        className="space-y-2.5"
       >
-        <p className="text-xs font-medium uppercase tracking-[0.22em] text-[#B84A2E]">
-          Ton bilan personnel
-        </p>
-        <h1 className="font-serif text-[1.95rem] leading-[1.14] text-[#1C1A17] sm:text-[2.55rem]">
+        <h1 className="font-serif text-[2rem] leading-[1.12] text-[#1C1A17] sm:text-[2.75rem]">
           {message.heading}
         </h1>
-        <p className="font-serif text-lg italic text-[#1C1A17]/75">
+        <p className="font-serif text-lg italic text-[#1C1A17]/75 sm:text-xl">
           {message.subtitle}
         </p>
       </motion.header>
 
       <motion.div
-        initial={{ opacity: 0, y: 12 }}
+        initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4, delay: 0.14, ease: [0.22, 1, 0.36, 1] }}
-        className="space-y-5 border-l-2 border-[#B84A2E] pl-5 text-base leading-[1.72] text-[#1C1A17]/85 sm:pl-7 sm:text-[1.0625rem]"
+        transition={{ duration: 0.38, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
+        className="space-y-5 border-l-2 border-[#B84A2E] pl-5 text-base leading-[1.75] text-[#1C1A17]/85 sm:pl-7 sm:text-[1.0625rem]"
       >
         <p>
           {message.difficultyMirror} {message.situationEcho}
@@ -42,21 +39,15 @@ export function EmpathyView({ message }: EmpathyViewProps) {
       </motion.div>
 
       <motion.div
-        initial={{ opacity: 0, y: 12 }}
+        initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4, delay: 0.26, ease: [0.22, 1, 0.36, 1] }}
-        className="space-y-5 border-t border-[#D8CFC0] pt-6"
+        transition={{ duration: 0.38, delay: 0.24, ease: [0.22, 1, 0.36, 1] }}
+        className="space-y-5 border-t border-[#D8CFC0] pt-7"
       >
-        <div className="space-y-1.5">
-          <p className="text-xs font-medium uppercase tracking-[0.2em] text-[#1C1A17]/55">
-            Étape suivante
-          </p>
-          <p className="text-sm leading-relaxed text-[#1C1A17]/75">
-            Prends quelques minutes pour regarder la présentation vidéo : elle
-            met en lumière les mécanismes qui bloquent l’expression et comment
-            reprendre confiance concrètement.
-          </p>
-        </div>
+        <p className="text-sm leading-relaxed text-[#1C1A17]/75">
+          Nous avons préparé une courte vidéo pour toi juste après. Prends un
+          moment calme pour la regarder.
+        </p>
 
         <motion.div
           whileHover={{ y: -1 }}
@@ -66,9 +57,9 @@ export function EmpathyView({ message }: EmpathyViewProps) {
         >
           <Link
             href="/webinaire"
-            className="inline-flex min-h-[52px] w-full items-center justify-center gap-3 rounded-full bg-[#1C1A17] px-9 py-3.5 text-sm font-medium tracking-wide text-[#F3EFE6] transition-colors hover:bg-[#B84A2E] sm:w-auto"
+            className="inline-flex min-h-[52px] w-full items-center justify-center gap-3 rounded-full bg-[#1C1A17] px-9 py-3.5 text-sm font-medium text-[#F3EFE6] transition-colors hover:bg-[#B84A2E] sm:w-auto"
           >
-            <span>Accéder à la présentation vidéo</span>
+            <span>Regarder la vidéo</span>
             <span aria-hidden="true">→</span>
           </Link>
         </motion.div>

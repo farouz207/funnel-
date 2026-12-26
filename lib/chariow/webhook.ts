@@ -46,6 +46,7 @@ export function normalizeChariowSaleStatus(
   if (
     evt.includes("successful") ||
     status === "completed" ||
+    status === "settled" ||
     status === "paid" ||
     status === "succeeded"
   ) {

@@ -8,6 +8,7 @@ interface MobileStickyCtaProps {
   priceFormatted: string;
   anchorPriceFormatted: string;
   ctaLabel: string;
+  helperText?: string;
   variant?: "light" | "dark";
 }
 
@@ -20,6 +21,7 @@ export function MobileStickyCta({
   priceFormatted,
   anchorPriceFormatted,
   ctaLabel,
+  helperText = "Accès après validation du paiement",
   variant = "light",
 }: MobileStickyCtaProps) {
   const [isTargetVisible, setIsTargetVisible] = useState(false);
@@ -91,7 +93,7 @@ export function MobileStickyCta({
                   isDark ? "text-[#F3EFE6]/65" : "text-[#1C1A17]/65"
                 }`}
               >
-                Accès immédiat par email
+                {helperText}
               </p>
             </div>
 

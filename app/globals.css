@@ -3,6 +3,7 @@
 @theme inline {
   --color-bloom-ink: #1C1A17;
   --color-bloom-paper: #F3EFE6;
+  --color-bloom-paper-elevated: #FAF7F0;
   --color-bloom-terracotta: #B84A2E;
   --color-bloom-terracotta-soft: #D9805F;
   --color-bloom-sand: #D8CFC0;
@@ -18,12 +19,21 @@
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    scroll-behavior: smooth;
   }
 
   body {
     background-color: #F3EFE6;
     color: #1C1A17;
     min-height: 100dvh;
+    overflow-x: hidden;
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-serif {
+    font-feature-settings: "kern" 1, "liga" 1;
   }
 
   ::selection {
@@ -38,6 +48,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+
   *,
   *::before,
   *::after {
@@ -45,5 +59,146 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+.product-presentation-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  perspective: 1100px;
+  perspective-origin: 50% 45%;
+  padding: 1rem 1.25rem 2rem;
+  overflow: visible;
+}
+
+.product-book-object,
+.product-art-object {
+  position: relative;
+  width: min(100%, 280px);
+  transform-style: preserve-3d;
+  will-change: transform;
+  animation: bloom-product-float 7s ease-in-out infinite;
+  transition: transform 460ms cubic-bezier(0.2, 0.65, 0.25, 1), filter 460ms ease;
+}
+
+.product-book-object {
+  transform: rotateY(-7deg) rotateX(1.5deg);
+  filter: drop-shadow(12px 20px 18px rgba(28, 26, 23, 0.2));
+}
+
+.product-book-pages {
+  position: absolute;
+  z-index: 0;
+  inset: 5px -9px -9px 5px;
+  border: 1px solid #c8c0b2;
+  background: repeating-linear-gradient(180deg, #faf7f0 0 2px, #e4ddd1 3px 4px);
+  transform: translateZ(-7px);
+}
+
+.product-book-face {
+  position: relative;
+  z-index: 1;
+  transform: translateZ(6px);
+  backface-visibility: hidden;
+}
+
+.product-art-object {
+  transform: rotateY(-3deg) rotateX(1deg);
+  filter: drop-shadow(10px 18px 16px rgba(28, 26, 23, 0.16));
+}
+
+.product-art-face {
+  transform: translateZ(3px);
+  backface-visibility: hidden;
+}
+
+.bloom-purchase-button {
+  transform: translateY(0);
+  transition: transform 240ms ease, box-shadow 240ms ease, background-color 240ms ease;
+}
+
+.bloom-purchase-button span[aria-hidden="true"] {
+  display: inline-block;
+  transition: transform 240ms ease;
+}
+
+.bloom-purchase-button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 24px rgba(28, 26, 23, 0.14);
+}
+
+.bloom-purchase-button:hover:not(:disabled) span[aria-hidden="true"] {
+  transform: translateX(3px);
+}
+
+@keyframes bloom-product-float {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -5px;
+  }
+}
+
+@keyframes bloom-reveal-up {
+  from {
+    opacity: 0.65;
+    translate: 0 16px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@supports (animation-timeline: view()) {
+  .bloom-scroll-reveal {
+    animation: bloom-reveal-up linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 30%;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .product-presentation-stage:hover .product-book-object {
+    transform: rotateY(-2deg) rotateX(0deg) translateZ(5px);
+    filter: drop-shadow(16px 24px 20px rgba(28, 26, 23, 0.23));
+  }
+
+  .product-presentation-stage:hover .product-art-object {
+    transform: rotateY(0deg) rotateX(0deg) translateZ(4px);
+    filter: drop-shadow(14px 22px 18px rgba(28, 26, 23, 0.2));
+  }
+}
+
+@media (max-width: 640px) {
+  .product-presentation-stage {
+    padding: 0.75rem 0.9rem 1.5rem;
+  }
+
+  .product-book-object,
+  .product-art-object {
+    animation-duration: 10s;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .product-book-object,
+  .product-art-object,
+  .product-presentation-stage:hover .product-book-object,
+  .product-presentation-stage:hover .product-art-object,
+  .bloom-purchase-button {
+    animation: none !important;
+    translate: none !important;
+    transform: none !important;
+    transition: none !important;
+    will-change: auto;
+  }
+
+  .bloom-scroll-reveal {
+    opacity: 1;
+    animation: none !important;
   }
 }

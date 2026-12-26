@@ -1,6 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { BLOOM_SESSION_COOKIE } from "@/lib/bloom/cookies";
+import { isRealPaymentsEnabled } from "@/lib/bloom/commerce-mode";
+import { getPublicAppUrl } from "@/lib/bloom/public-app-url";
 import { getChariowProductId } from "@/lib/bloom/offers";
 import { verifySessionToken } from "@/lib/bloom/session-token";
 import { normalizeEmail } from "@/lib/bloom/validation";
@@ -36,15 +38,22 @@ const checkoutRequestSchema = z.object({
     .optional(),
 });
 
-function resolveBaseUrl(request: NextRequest): string {
-  const configured = process.env.NEXT_PUBLIC_APP_URL?.trim();
-  if (configured && /^https?:\/\//i.test(configured)) {
-    return configured.replace(/\/+$/, "");
-  }
-  return request.nextUrl.origin;
-}
-
 export async function POST(request: NextRequest) {
+  if (!isRealPaymentsEnabled()) {
+    return NextResponse.json(
+      { error: "Les paiements réels sont temporairement désactivés. Utilise une commande de test." },
+      { status: 503 },
+    );
+  }
+
+  const baseUrl = getPublicAppUrl();
+  if (!baseUrl) {
+    return NextResponse.json(
+      { error: "L’adresse publique HTTPS du tunnel doit être configurée avant d’ouvrir le paiement Chariow." },
+      { status: 503 },
+    );
+  }
+
   const ip = getClientIp(request);
   const rate = checkRateLimit({
     key: `chariow_checkout:${ip}`,
@@ -136,10 +145,7 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const baseUrl = resolveBaseUrl(request);
-  const nextPath =
-    productCode === "guide" ? "/offre-charisme" : "/confirmation";
-  const redirectUrl = `${baseUrl}${nextPath}?sale={sale_id}`;
+  const redirectUrl = `${baseUrl}/confirmation?sale={sale_id}&order_type=primary`;
 
   const result = await createChariowCheckout({
     productId,
@@ -149,6 +155,7 @@ export async function POST(request: NextRequest) {
     phoneNumber: phoneNumber.replace(/[\s.-]+/g, ""),
     phoneCountryCode,
     redirectUrl,
+    customMetadata: { order_type: "primary", product_code: productCode },
   });
 
   if (!result.ok) {
@@ -156,6 +163,17 @@ export async function POST(request: NextRequest) {
       { error: result.message },
       { status: result.status },
     );
+  }
+
+  if (result.data.step === "already_purchased") {
+    return NextResponse.json(
+      { error: "Cette ressource est déjà associée à ton compte Chariow." },
+      { status: 409 },
+    );
+  }
+
+  if (!result.data.checkoutUrl && !(result.data.step === "completed" && result.data.saleId)) {
+    return NextResponse.json({ error: "Chariow n’a pas retourné de page de paiement exploitable." }, { status: 502 });
   }
 
   // Record checkout initiation (non-blocking)
@@ -176,7 +194,10 @@ export async function POST(request: NextRequest) {
   }
 
   return NextResponse.json(
-    { checkoutUrl: result.data.checkoutUrl },
+    {
+      checkoutUrl: result.data.checkoutUrl ?? `${baseUrl}/confirmation?sale=${encodeURIComponent(result.data.saleId ?? "")}`,
+      saleId: result.data.saleId,
+    },
     { status: 200 },
   );
 }

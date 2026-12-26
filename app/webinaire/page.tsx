@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { BloomHeader } from "@/components/ui/bloom-header";
 import { Reveal } from "@/components/ui/reveal";
 import { WebinarPlayer } from "@/components/webinaire/webinar-player";
 
@@ -15,33 +16,27 @@ export default function WebinairePage() {
 
   return (
     <div className="min-h-dvh bg-[#1C1A17] text-[#F3EFE6]">
-      <div className="mx-auto flex max-w-[900px] flex-col px-4 pb-12 pt-5 sm:px-10 sm:pb-24 sm:pt-12">
-        <header className="flex items-center justify-between border-b border-[#D8CFC0]/15 pb-3.5 sm:pb-4">
-          <span className="text-xs font-medium uppercase tracking-[0.26em] text-[#D9805F]">
-            Bloom
-          </span>
-          <Link
-            href="/parcours/resultat"
-            className="text-xs text-[#F3EFE6]/65 underline decoration-[#D8CFC0]/25 underline-offset-4 transition-colors hover:text-[#F3EFE6]"
-          >
-            Revenir à mon bilan
-          </Link>
-        </header>
+      <div className="mx-auto flex max-w-[900px] flex-col px-5 pb-14 pt-5 sm:px-10 sm:pb-24 sm:pt-10">
+        <BloomHeader
+          stage="webinaire"
+          theme="dark"
+          rightAction={{
+            href: "/parcours/resultat",
+            label: "Revenir à mon message",
+          }}
+        />
 
-        <main className="space-y-6 pt-6 sm:space-y-9 sm:pt-14">
+        <main className="space-y-7 pt-8 sm:space-y-9 sm:pt-12">
           <Reveal>
-            <div className="space-y-3 sm:space-y-4">
-              <p className="text-xs font-medium uppercase tracking-[0.22em] text-[#D9805F]">
-                Étape 02 — Présentation
-              </p>
-              <h1 className="font-serif text-[1.75rem] leading-[1.12] text-[#F3EFE6] sm:text-[2.75rem]">
+            <div className="space-y-3.5 sm:space-y-4">
+              <h1 className="font-serif text-[1.95rem] leading-[1.12] text-[#F3EFE6] sm:text-[2.8rem]">
                 Découvre ce qui peut t’empêcher de{" "}
                 <em className="italic font-normal text-[#D9805F]">
                   t’exprimer librement
                 </em>
                 .
               </h1>
-              <p className="max-w-2xl text-base leading-relaxed text-[#F3EFE6]/75">
+              <p className="max-w-2xl text-[0.95rem] leading-relaxed text-[#F3EFE6]/75 sm:text-base">
                 Cette vidéo explore pourquoi les blocages s’installent au
                 moment de prendre la parole, et pose les premiers repères pour
                 retrouver du calme et de la clarté.
@@ -58,41 +53,43 @@ export default function WebinairePage() {
 
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#D8CFC0]/15 pt-5 text-xs text-[#F3EFE6]/60">
             <span>
-              À la fin de la vidéo, la suite du parcours s’affichera
-              automatiquement.
+              La suite s’affichera automatiquement à la fin de la vidéo.
             </span>
             <a
               href="#suite-parcours"
-              className="font-medium text-[#D9805F] underline decoration-[#D9805F]/40 underline-offset-4 transition-colors hover:text-[#F3EFE6]"
+              className="text-[#D9805F] underline decoration-[#D9805F]/40 underline-offset-4 transition-colors hover:text-[#F3EFE6]"
             >
-              Découvrir le guide pratique ↓
+              Aller à la suite ↓
             </a>
           </div>
         </main>
       </div>
 
       {/* Transition éditoriale vers le guide pratique */}
-      <section id="suite-parcours" className="bg-[#F3EFE6] text-[#1C1A17]">
-        <div className="mx-auto max-w-[900px] px-4 py-12 sm:px-10 sm:py-24">
-          <div className="grid grid-cols-1 gap-10 md:grid-cols-12 md:gap-12">
+      <section
+        id="suite-parcours"
+        className="border-t border-[#D8CFC0]/20 bg-[#F3EFE6] text-[#1C1A17]"
+      >
+        <div className="mx-auto max-w-[900px] px-5 py-14 sm:px-10 sm:py-24">
+          <div className="grid grid-cols-1 gap-10 md:grid-cols-12 md:gap-14">
             <Reveal className="md:col-span-6">
-              <div className="space-y-5 border-l-2 border-[#B84A2E] pl-5 sm:pl-7">
-                <p className="text-xs font-medium uppercase tracking-[0.22em] text-[#B84A2E]">
+              <div className="space-y-4 border-l-2 border-[#B84A2E] pl-5 sm:pl-7">
+                <p className="text-xs font-medium uppercase tracking-[0.2em] text-[#B84A2E]">
                   Passer à la pratique
                 </p>
-                <h2 className="font-serif text-[1.75rem] leading-[1.16] text-[#1C1A17] sm:text-[2.25rem]">
+                <h2 className="font-serif text-[1.75rem] leading-[1.15] text-[#1C1A17] sm:text-[2.25rem]">
                   Tu n’as pas besoin de changer qui tu es pour t’exprimer avec
                   assurance.
                 </h2>
-                <p className="text-base leading-relaxed text-[#1C1A17]/80">
+                <p className="text-[0.95rem] leading-relaxed text-[#1C1A17]/80 sm:text-base">
                   Comprendre d’où vient le blocage est la première étape. Pour le
-                  dépasser durablement, il faut une méthode structurée, des
-                  exercices concrets et un cadre progressif.
+                  dépasser durablement, il faut des repères concrets et une
+                  pratique progressive.
                 </p>
               </div>
             </Reveal>
 
-            <Reveal delay={0.12} className="space-y-6 md:col-span-6">
+            <Reveal delay={0.12} className="space-y-7 md:col-span-6">
               <div className="divide-y divide-[#D8CFC0] border-y border-[#D8CFC0] text-sm">
                 <div className="flex items-baseline gap-4 py-4">
                   <span className="font-serif text-sm italic text-[#B84A2E]">
@@ -125,16 +122,16 @@ export default function WebinairePage() {
                 </div>
               </div>
 
-              <div className="space-y-3">
+              <div className="space-y-2.5">
                 <Link
                   href="/offre-guide"
-                  className="inline-flex min-h-[52px] w-full items-center justify-center gap-3 rounded-full bg-[#1C1A17] px-9 py-4 text-sm font-medium tracking-wide text-[#F3EFE6] transition-all hover:-translate-y-0.5 hover:bg-[#B84A2E]"
+                  className="inline-flex min-h-[52px] w-full items-center justify-center gap-3 rounded-full bg-[#1C1A17] px-9 py-3.5 text-sm font-medium text-[#F3EFE6] transition-all hover:-translate-y-0.5 hover:bg-[#B84A2E]"
                 >
                   <span>Découvrir Parle, Ose, Impact</span>
                   <span aria-hidden="true">→</span>
                 </Link>
-                <p className="text-xs text-[#1C1A17]/60">
-                  Offre à disponibilité limitée · Accès numérique immédiat.
+                <p className="text-center text-xs text-[#1C1A17]/60 sm:text-left">
+                  Accès numérique immédiat après validation.
                 </p>
               </div>
             </Reveal>
@@ -142,7 +139,7 @@ export default function WebinairePage() {
         </div>
       </section>
 
-      <footer className="border-t border-[#D8CFC0]/15 bg-[#1C1A17] px-6 py-6 text-xs text-[#F3EFE6]/55 sm:px-10">
+      <footer className="border-t border-[#D8CFC0]/15 bg-[#1C1A17] px-5 py-6 text-xs text-[#F3EFE6]/55 sm:px-10">
         <div className="mx-auto max-w-[900px]">
           <Link
             href="/confidentialite"

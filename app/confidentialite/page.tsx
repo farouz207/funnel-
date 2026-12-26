@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { PrivacyRequestForm } from "@/components/privacy/privacy-request-form";
+import { BloomHeader } from "@/components/ui/bloom-header";
 
 export const metadata: Metadata = {
   title: "Confidentialité et gestion des données",
@@ -11,18 +11,15 @@ export const metadata: Metadata = {
 export default function ConfidentialitePage() {
   return (
     <div className="min-h-dvh bg-[#F3EFE6] text-[#1C1A17]">
-      <div className="mx-auto max-w-[720px] px-4 py-6 sm:px-10 sm:py-14">
-        <header className="flex items-center justify-between border-b border-[#D8CFC0] pb-5">
-          <span className="text-xs font-medium uppercase tracking-[0.22em] text-[#1C1A17]/65">
-            Bloom
-          </span>
-          <Link
-            href="/parcours"
-            className="text-sm text-[#1C1A17]/70 underline decoration-[#D8CFC0] underline-offset-4 transition-colors hover:text-[#B84A2E]"
-          >
-            Retour au parcours
-          </Link>
-        </header>
+      <div className="mx-auto max-w-[700px] px-5 py-6 sm:px-10 sm:py-14">
+        <BloomHeader
+          stage="confidentialite"
+          theme="light"
+          rightAction={{
+            href: "/parcours",
+            label: "Retour au parcours",
+          }}
+        />
 
         <main className="space-y-10 py-10">
           <div className="space-y-4">
