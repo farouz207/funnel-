@@ -215,7 +215,7 @@ export function SmartFunnelClient() {
 function AnswerOption({ label, selected, onClick, number }: { label: string; selected: boolean; onClick: () => void; number?: string }) {
   return (
     <button type="button" aria-pressed={selected} onClick={onClick} className={`group flex min-h-[58px] w-full items-center gap-3 border px-4 py-3 text-left transition-colors sm:px-5 ${selected ? "border-[#B84A2E] bg-[#B84A2E]/[0.055]" : "border-[#D8CFC0] bg-transparent hover:border-[#1C1A17]/55"}`}>
-      {number && <span className={`w-6 shrink-0 text-xs tabular-nums ${selected ? "text-[#B84A2E]" : "text-[#1C1A17]/40"}`}>{number}</span>}
+      {number && <span className={`w-6 shrink-0 text-xs tabular-nums ${selected ? "text-[#A94028]" : "text-[#6A665E]"}`}>{number}</span>}
       <span className="min-w-0 flex-1 text-sm leading-relaxed text-[#1C1A17] sm:text-[0.95rem]">{label}</span>
       <span aria-hidden="true" className={`ml-2 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border ${selected ? "border-[#B84A2E]" : "border-[#1C1A17]/30"}`}>
         {selected && <span className="h-2 w-2 rounded-full bg-[#B84A2E]" />}
