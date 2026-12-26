@@ -6,6 +6,7 @@ export const metadata: Metadata = {
   title: "Confidentialité et gestion des données",
   description:
     "Informations sur la collecte, la conservation et l’exercice de tes droits sur Bloom.",
+  alternates: { canonical: "/confidentialite" },
 };
 
 export default function ConfidentialitePage() {

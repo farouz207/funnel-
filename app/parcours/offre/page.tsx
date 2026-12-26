@@ -15,6 +15,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Une première offre, choisie pour toi",
   description: "Découvre la ressource liée à ton parcours Bloom.",
+  robots: { index: false, follow: false },
 };
 
 function priceLabel(product: { priceFormatted: string | null; priceValue: number | null; currency: string | null }) {

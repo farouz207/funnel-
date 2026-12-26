@@ -21,6 +21,13 @@ export const metadata: Metadata = {
   title: "Parle, Ose, Impact",
   description:
     "Découvre Parle, Ose, Impact : le guide pratique pour prendre la parole avec clarté, assurance et impact.",
+  alternates: { canonical: "/offre-guide" },
+  openGraph: {
+    title: "Parle, Ose, Impact — Bloom",
+    description: "Le guide pratique pour prendre la parole avec clarté, assurance et impact.",
+    url: "/offre-guide",
+    images: ["/opengraph-image"],
+  },
 };
 
 export default async function OffreGuidePage() {

@@ -20,6 +20,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Valider une commande Bloom",
   description: "Vérifie le produit et son tarif avant de continuer vers le paiement ou la commande simulée.",
+  robots: { index: false, follow: false },
 };
 
 interface UpsellCheckoutPageProps {
@@ -118,7 +119,7 @@ export default async function UpsellCheckoutPage({ searchParams }: UpsellCheckou
                 <p className="max-w-2xl text-sm leading-[1.8] text-[#1C1A17]/70">Tu peux revoir le produit et son prix avant de continuer. Cette commande reste distincte de tes achats précédents.</p>
               </header>
               <section className="grid gap-6 border-b border-[#D8CFC0] py-7 sm:grid-cols-[150px_minmax(0,1fr)] sm:items-center">
-                <div className="mx-auto w-full max-w-[150px]"><ProductPresentation productId={entry.id} productName={product.name} src={coverUrl} /></div>
+                <div className="mx-auto w-full max-w-[150px]"><ProductPresentation productId={entry.id} productName={product.name} src={coverUrl} priority /></div>
                 <div className="space-y-3">
                   <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#B84A2E]">Cette commande</p>
                   <h2 className="font-serif text-2xl leading-tight sm:text-3xl">{product.name}</h2>

@@ -20,6 +20,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Une étape complémentaire pour ton parcours",
   description: "Une proposition unique, expliquée et tarifée clairement, à accepter ou refuser librement.",
+  robots: { index: false, follow: false },
 };
 
 interface UpsellPageProps {

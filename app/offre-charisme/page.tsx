@@ -26,6 +26,7 @@ export const metadata: Metadata = {
   title: "Charisme et séduction",
   description:
     "Une proposition facultative pour approfondir ta présence, ton charisme et la qualité de tes relations.",
+  robots: { index: false, follow: false },
 };
 
 interface OffreCharismePageProps {

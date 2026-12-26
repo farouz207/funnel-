@@ -8,6 +8,13 @@ export const metadata: Metadata = {
   title: "Présentation vidéo",
   description:
     "Découvre ce qui peut t’empêcher de t’exprimer librement et les premiers repères pour avancer avec confiance.",
+  alternates: { canonical: "/webinaire" },
+  openGraph: {
+    title: "Présentation vidéo — Bloom",
+    description: "Les premiers repères pour t’exprimer librement et avancer avec confiance.",
+    url: "/webinaire",
+    images: ["/opengraph-image"],
+  },
 };
 
 export default function WebinairePage() {

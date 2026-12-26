@@ -16,6 +16,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Ton parcours personnalisé",
   description: "Un module pédagogique et une recommandation construits à partir de tes réponses.",
+  robots: { index: false, follow: false },
 };
 
 function formatPrice(product: { priceFormatted: string | null; priceValue: number | null; currency: string | null }) {

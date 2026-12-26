@@ -35,6 +35,7 @@ export const metadata: Metadata = {
   title: "Confirmation de commande",
   description:
     "Récapitulatif vérifié de tes achats Bloom, accès aux ressources et invitation volontaire au canal WhatsApp.",
+  robots: { index: false, follow: false },
 };
 
 interface ConfirmationPageProps {

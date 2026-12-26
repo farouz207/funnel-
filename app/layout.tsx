@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { DM_Sans, Fraunces } from "next/font/google";
 import type { ReactNode } from "react";
 import { MotionProvider } from "@/components/motion-provider";
+import { SITE_ORIGIN } from "@/lib/bloom/site-url";
 import "./globals.css";
 
 const fraunces = Fraunces({
@@ -19,12 +20,23 @@ const dmSans = DM_Sans({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_ORIGIN),
   title: {
     default: "Bloom — Mieux te comprendre pour t’exprimer avec confiance",
     template: "%s — Bloom",
   },
   description:
     "Un parcours personnel pour identifier ce qui freine ton expression et poser les bases d’une confiance plus solide.",
+  openGraph: {
+    type: "website",
+    locale: "fr_FR",
+    siteName: "Bloom",
+    images: ["/opengraph-image"],
+  },
+  twitter: {
+    card: "summary_large_image",
+    images: ["/opengraph-image"],
+  },
   robots: {
     index: true,
     follow: true,
@@ -38,6 +50,14 @@ export const viewport: Viewport = {
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
+  const websiteJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: "Bloom",
+    url: SITE_ORIGIN,
+    inLanguage: "fr-FR",
+  };
+
   return (
     <html
       lang="fr"
@@ -45,6 +65,12 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       suppressHydrationWarning
     >
       <body className="font-sans bg-[#F3EFE6] text-[#1C1A17] antialiased">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(websiteJsonLd).replace(/</g, "\\u003c"),
+          }}
+        />
         <MotionProvider>{children}</MotionProvider>
       </body>
     </html>
