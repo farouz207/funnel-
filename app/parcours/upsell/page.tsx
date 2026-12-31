@@ -1,5 +1,9 @@
+import { LocalText } from "@/components/locale-provider";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { LocaleAlternative } from "@/components/locale-alternative";
+import { EnglishJourney } from "@/components/funnel/english-journey";
+import { FloatingAction } from "@/components/ui/floating-action";
 import { BloomHeader } from "@/components/ui/bloom-header";
 import { ProductCover } from "@/components/catalog/product-cover";
 import { ProductPresentation } from "@/components/catalog/product-presentation";
@@ -106,7 +110,7 @@ export default async function UpsellPage({ searchParams }: UpsellPageProps) {
 
   return (
     <div className="min-h-dvh bg-[#F3EFE6] text-[#1C1A17]">
-      <div className="mx-auto max-w-[1050px] px-5 py-6 sm:px-10 sm:py-10">
+      <div className="mx-auto max-w-[1050px] px-5 pb-24 pt-6 sm:px-10 sm:pt-10">
         <BloomHeader stage="confirmation" theme="light" />
         <main className="mx-auto max-w-[920px] py-8 sm:py-12">
           {validEntry && parentOrder && offer?.decisionStatus === "offered" && <UpsellAnalytics
@@ -118,15 +122,15 @@ export default async function UpsellPage({ searchParams }: UpsellPageProps) {
           />}
           {!validEntry || !personalization || !parentOrder || !rootEntry ? (
             <section className="space-y-5 border-l-2 border-[#B84A2E] pl-5 sm:pl-7">
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#B84A2E]">La suite de ton parcours</p>
-              <h1 className="font-serif text-3xl leading-tight sm:text-4xl">Cette étape suit un achat vérifié.</h1>
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#B84A2E]"><LocalText>{"La suite de ton parcours"}</LocalText></p>
+              <h1 className="font-serif text-3xl leading-tight sm:text-4xl"><LocalText>{"Cette étape suit un achat vérifié."}</LocalText></h1>
               <p className="max-w-2xl text-sm leading-[1.8] text-[#1C1A17]/70">Aucune offre ne peut être présentée sans une commande confirmée ou une commande de test vérifiée dans cette session.</p>
-              <Link href="/parcours" className="inline-flex min-h-[48px] items-center justify-center rounded-full bg-[#1C1A17] px-7 text-sm font-medium text-[#F3EFE6] hover:bg-[#B84A2E]">Reprendre le parcours →</Link>
+              <Link href="/parcours" className="inline-flex min-h-[48px] items-center justify-center rounded-full bg-[#1C1A17] px-7 text-sm font-medium text-[#F3EFE6] hover:bg-[#B84A2E]"><LocalText>{"Reprendre le parcours →"}</LocalText></Link>
             </section>
           ) : offer?.decisionStatus === "accepted" ? (
             <section className="space-y-5 border-l-2 border-[#B84A2E] pl-5 sm:pl-7">
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#B84A2E]">Achat complémentaire déjà confirmé</p>
-              <h1 className="font-serif text-3xl leading-tight sm:text-4xl">Cette proposition a déjà été traitée.</h1>
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#B84A2E]"><LocalText>{"Achat complémentaire déjà confirmé"}</LocalText></p>
+              <h1 className="font-serif text-3xl leading-tight sm:text-4xl"><LocalText>{"Cette proposition a déjà été traitée."}</LocalText></h1>
               <p className="max-w-2xl text-sm leading-[1.8] text-[#1C1A17]/70">Ta confirmation personnalisée est disponible. Une actualisation ne créera pas une seconde commande.</p>
               <Link href={isTest && "upsellTestOrderId" in offer && offer.upsellTestOrderId
                 ? `/confirmation?test_order=${encodeURIComponent(offer.upsellTestOrderId)}`
@@ -136,7 +140,7 @@ export default async function UpsellPage({ searchParams }: UpsellPageProps) {
             </section>
           ) : offer?.decisionStatus === "declined" ? (
             <section className="space-y-5 border-l-2 border-[#B84A2E] pl-5 sm:pl-7">
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#B84A2E]">Parcours terminé</p>
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#B84A2E]"><LocalText>{"Parcours terminé"}</LocalText></p>
               <h1 className="font-serif text-3xl leading-tight sm:text-4xl">Ton choix a été enregistré.</h1>
               <p className="max-w-2xl text-sm leading-[1.8] text-[#1C1A17]/70">Aucun achat complémentaire n’a été enregistré pour cette proposition. Le récapitulatif ne montrera que les commandes confirmées.</p>
             </section>
@@ -148,15 +152,16 @@ export default async function UpsellPage({ searchParams }: UpsellPageProps) {
             </section>
           ) : !priceVerified ? (
             <section className="space-y-5 border-l-2 border-[#B84A2E] pl-5 sm:pl-7">
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#B84A2E]">Prix à vérifier</p>
-              <h1 className="font-serif text-3xl leading-tight sm:text-4xl">Le tarif de cette ressource n’est pas vérifiable pour le moment.</h1>
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#B84A2E]"><LocalText>{"Prix à vérifier"}</LocalText></p>
+              <h1 className="font-serif text-3xl leading-tight sm:text-4xl"><LocalText>{"Le tarif de cette ressource n’est pas vérifiable pour le moment."}</LocalText></h1>
               <p className="max-w-2xl text-sm leading-[1.8] text-[#1C1A17]/70">Aucun achat ne sera proposé tant que Chariow ne confirme pas le prix courant et le paiement unique. Tu peux poursuivre sans cette offre.</p>
             </section>
           ) : (
+            <LocaleAlternative english={<EnglishJourney mode="offer" needId={upsellEntry.needId} firstName={personalization.firstName} productName={upsellProduct.name} price={upsellProduct.priceFormatted ?? (upsellProduct.priceValue !== null ? String(upsellProduct.priceValue) + " " + (upsellProduct.currency ?? "XOF") : null)} href={checkoutHref} />}>
             <>
               <header className="bloom-scroll-reveal space-y-6 border-b border-[#D8CFC0] pb-8 sm:pb-10">
                 <h1 className="max-w-4xl font-serif text-[2.3rem] leading-[1.05] tracking-[-0.025em] sm:text-[3.7rem]">{personalization.firstName ? `${personalization.firstName}, ` : ""}{story.headline}</h1>
-                <p className="max-w-3xl text-base leading-[1.85] text-[#1C1A17]/76">{story.rationale}</p>
+                <p className="max-w-3xl text-base leading-relaxed text-[#1C1A17]/76">{story.rationale}</p>
                 {chain && chain.length > 0 && <OrderTrail orders={chain} />}
                 <p className="text-xs leading-relaxed text-[#1C1A17]/55">{isTest
                   ? "Cette étape est une simulation : elle ne déclenche ni paiement, ni accès produit, ni email de livraison."
@@ -166,8 +171,9 @@ export default async function UpsellPage({ searchParams }: UpsellPageProps) {
               <section className="bloom-scroll-reveal grid gap-8 border-b border-[#D8CFC0] py-8 sm:grid-cols-[minmax(0,1fr)_minmax(250px,310px)] sm:items-start sm:gap-12 sm:py-10">
                 <div className="space-y-8">
                   <section className="space-y-3">
-                    <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#B84A2E]">Le nouvel axe</p>
+                    <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#B84A2E]"><LocalText>{"Le nouvel axe"}</LocalText></p>
                     <h2 className="font-serif text-3xl leading-tight sm:text-[2.6rem]">{upsellProduct.name}</h2>
+                    <p className="text-sm font-medium">{upsellProduct.priceFormatted ?? (upsellProduct.priceValue !== null ? new Intl.NumberFormat("fr-FR").format(upsellProduct.priceValue) + " " + (upsellProduct.currency ?? "XOF") : "")}</p>
                     <p className="text-sm leading-[1.8] text-[#1C1A17]/72">{story.distinction}</p>
                   </section>
                   <section className="space-y-3 border-t border-[#D8CFC0] pt-6">
@@ -177,26 +183,12 @@ export default async function UpsellPage({ searchParams }: UpsellPageProps) {
                     </ul>
                   </section>
                   <section className="space-y-3 border-t border-[#D8CFC0] pt-6">
-                    <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#B84A2E]">Des pistes de travail</p>
+                    <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#B84A2E]"><LocalText>{"Des pistes de travail"}</LocalText></p>
                     <ul className="space-y-3 text-sm leading-[1.75] text-[#1C1A17]/78">
                       {story.benefits.map((benefit, index) => <li key={benefit} className="flex gap-3"><span className="font-serif text-lg text-[#B84A2E]">0{index + 1}</span><span>{benefit}</span></li>)}
                     </ul>
                   </section>
-                  <section className="grid gap-5 border-t border-[#D8CFC0] pt-6 sm:grid-cols-2">
-                    <div className="space-y-2">
-                      <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#B84A2E]">Ce que tu peux explorer</p>
-                      <ul className="space-y-1.5 text-sm leading-relaxed text-[#1C1A17]/74">{upsellEntry.problems.map((item) => <li key={item}>· {item}</li>)}</ul>
-                    </div>
-                    <div className="space-y-2">
-                      <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#B84A2E]">Pistes possibles</p>
-                      <ul className="space-y-1.5 text-sm leading-relaxed text-[#1C1A17]/74">{upsellEntry.goals.map((item) => <li key={item}>· {item}</li>)}</ul>
-                    </div>
-                  </section>
-                  <section className="border-t border-[#D8CFC0] pt-6">
-                    <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#B84A2E]">Une progression à ton rythme</p>
-                    <p className="mt-3 font-serif text-xl leading-relaxed">{story.progression}</p>
-                    <p className="mt-2 text-sm leading-[1.75] text-[#1C1A17]/68">{story.projection}</p>
-                  </section>
+
                 </div>
 
                 <aside className="mx-auto w-full max-w-[310px] sm:mx-0">
@@ -211,28 +203,18 @@ export default async function UpsellPage({ searchParams }: UpsellPageProps) {
                 </aside>
               </section>
 
-              <section className="bloom-scroll-reveal space-y-6 border-b border-[#D8CFC0] py-8 sm:py-10">
-                <div className="grid gap-5 sm:grid-cols-2">
-                  <article className="border border-[#D8CFC0] bg-[#FAF7F0] p-5">
-                    <h2 className="font-serif text-xl">Cet achat est-il obligatoire ?</h2>
-                    <p className="mt-2 text-sm leading-[1.75] text-[#1C1A17]/70">Non. Tu peux refuser cette offre et conserver uniquement les achats déjà confirmés.</p>
-                  </article>
-                  <article className="border border-[#D8CFC0] bg-[#FAF7F0] p-5">
-                    <h2 className="font-serif text-xl">Le prix est-il compris dans le premier achat ?</h2>
-                    <p className="mt-2 text-sm leading-[1.75] text-[#1C1A17]/70">Non. Le montant affiché correspond à une commande distincte. Chariow envoie l’accès après confirmation de son propre paiement.</p>
-                  </article>
-                </div>
-                <p className="text-xs leading-relaxed text-[#1C1A17]/55">La sélection écarte les achats Bloom confirmés associés à ce compte. Un achat antérieur réalisé avec une autre adresse email peut ne pas être connu de cette session. Aucun résultat n’est garanti.</p>
-              </section>
+              <p className="py-5 text-sm text-[#1C1A17]/70"><LocalText>{"Offre facultative, facturée séparément."}</LocalText></p>
 
-              <section className="bloom-scroll-reveal grid gap-6 py-8 sm:grid-cols-[1fr_auto] sm:items-end sm:py-10">
+              <section id="upsell-offer-action" className="bloom-scroll-reveal grid gap-6 py-8 sm:grid-cols-[1fr_auto] sm:items-end sm:py-10">
                 <div className="space-y-3">
-                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#B84A2E]">Une prochaine étape, si tu la choisis</p>
-                  <p className="max-w-2xl text-sm leading-[1.75] text-[#1C1A17]/68">Si cette piste te parle, tu pourras vérifier le tarif et les informations de la commande sur l’étape suivante. Elle reste séparée de ton achat précédent.</p>
+                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#B84A2E]"><LocalText>{"Une prochaine étape, si tu la choisis"}</LocalText></p>
+
                 </div>
                 <Link href={checkoutHref} className="inline-flex min-h-[50px] w-full items-center justify-center rounded-full bg-[#1C1A17] px-7 text-sm font-medium text-[#F3EFE6] transition-colors hover:bg-[#B84A2E] sm:w-auto">{getPersonalizedOfferButtonLabel(upsellEntry.needId)} →</Link>
               </section>
+              <FloatingAction targetId="upsell-offer-action" href={checkoutHref} label={getPersonalizedOfferButtonLabel(upsellEntry.needId)} />
             </>
+            </LocaleAlternative>
           )}
         </main>
       </div>

@@ -1,7 +1,8 @@
+import { LocalText } from "@/components/locale-provider";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CheckoutLauncher } from "@/components/offers/checkout-launcher";
-import { MobileStickyCta } from "@/components/offers/mobile-sticky-cta";
+import { FloatingAction } from "@/components/ui/floating-action";
 import { ProductCover } from "@/components/catalog/product-cover";
 import { BloomHeader } from "@/components/ui/bloom-header";
 import { Reveal } from "@/components/ui/reveal";
@@ -69,7 +70,7 @@ export default async function OffreGuidePage() {
               <ul className="mt-6 divide-y divide-[#D8CFC0] border-y border-[#D8CFC0] text-xs text-[#1C1A17]/75">
                 {config.reassurancePoints.map((point) => (
                   <li key={point} className="py-3">
-                    {point}
+                    <LocalText>{point}</LocalText>
                   </li>
                 ))}
               </ul>
@@ -83,13 +84,13 @@ export default async function OffreGuidePage() {
               <section className="space-y-5">
                 <div className="space-y-3">
                   <p className="text-xs font-medium uppercase tracking-[0.2em] text-[#B84A2E]">
-                    Le guide pratique Bloom
+                    <LocalText>{"Le guide pratique Bloom"}</LocalText>
                   </p>
                   <h1 className="font-serif text-[2.15rem] leading-[1.08] tracking-[-0.015em] text-[#1C1A17] sm:text-[3rem]">
                     {config.title}
                   </h1>
                   <p className="text-[0.96875rem] leading-[1.68] text-[#1C1A17]/80 sm:text-[1.0625rem]">
-                    {config.subtitle}
+                    <LocalText>{config.subtitle}</LocalText>
                   </p>
                 </div>
 
@@ -106,7 +107,7 @@ export default async function OffreGuidePage() {
                       </span>
                     </div>
                     <p className="text-xs leading-snug text-[#1C1A17]/70">
-                      Accès immédiat par email · Mobile Money & carte
+                      <LocalText>{"Accès immédiat par email · Mobile Money & carte"}</LocalText>
                     </p>
                     <a
                       href="#commander-guide"
@@ -139,11 +140,11 @@ export default async function OffreGuidePage() {
               <section className="space-y-4 border-t border-[#D8CFC0] pt-8">
                 <div className="space-y-1">
                   <h2 className="font-serif text-xl text-[#1C1A17] sm:text-2xl">
-                    {config.themesHeading}
+                    <LocalText>{config.themesHeading}</LocalText>
                   </h2>
                   {config.themesDisclaimer && (
                     <p className="text-xs text-[#1C1A17]/60">
-                      {config.themesDisclaimer}
+                      <LocalText>{config.themesDisclaimer}</LocalText>
                     </p>
                   )}
                 </div>
@@ -160,7 +161,7 @@ export default async function OffreGuidePage() {
                         {theme.number}
                       </span>
                       <span className="text-sm leading-snug text-[#1C1A17]/85">
-                        {theme.title}
+                        <LocalText>{theme.title}</LocalText>
                       </span>
                     </div>
                   ))}
@@ -172,7 +173,7 @@ export default async function OffreGuidePage() {
             <Reveal delay={0.1}>
               <section className="space-y-4">
                 <h2 className="font-serif text-xl text-[#1C1A17] sm:text-2xl">
-                  {config.benefitsHeading}
+                  <LocalText>{config.benefitsHeading}</LocalText>
                 </h2>
                 <ul className="divide-y divide-[#D8CFC0] border-y border-[#D8CFC0] text-sm text-[#1C1A17]/85">
                   {config.benefits.map((benefit) => (
@@ -181,7 +182,7 @@ export default async function OffreGuidePage() {
                         aria-hidden="true"
                         className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#B84A2E]"
                       />
-                      <span className="leading-relaxed">{benefit}</span>
+                      <span className="leading-relaxed"><LocalText>{benefit}</LocalText></span>
                     </li>
                   ))}
                 </ul>
@@ -236,31 +237,12 @@ export default async function OffreGuidePage() {
             href="/confidentialite"
             className="underline decoration-[#D8CFC0] underline-offset-4 hover:text-[#B84A2E]"
           >
-            Confidentialité et conditions d’accès
+            <LocalText>{"Confidentialité et conditions d’accès"}</LocalText>
           </Link>
         </footer>
       </div>
 
-      <MobileStickyCta
-        targetId="commander-guide"
-        priceFormatted={displayPrice}
-        anchorPriceFormatted={config.anchorPriceFormatted}
-        ctaLabel={
-          commerceMode === "test"
-            ? "Tester la commande"
-            : commerceMode === "live"
-              ? `Obtenir — ${displayPrice}`
-              : "Indisponible"
-        }
-        helperText={
-          commerceMode === "test"
-            ? "Simulation sans paiement ni livraison"
-            : commerceMode === "live"
-              ? "Accès après paiement"
-              : "Paiement désactivé"
-        }
-        variant="light"
-      />
+      {commerceMode !== "disabled" && <FloatingAction targetId="commander-guide" href="#commander-guide" label={commerceMode === "test" ? "Voir la commande test" : `Obtenir — ${displayPrice}`} />}
     </div>
   );
 }

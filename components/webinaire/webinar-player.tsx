@@ -1,6 +1,7 @@
 "use client";
 
 import { motion } from "motion/react";
+import { useLocale } from "@/components/locale-provider";
 import { useEffect, useId, useRef, useState } from "react";
 
 interface WebinarPlayerProps {
@@ -52,6 +53,7 @@ export function WebinarPlayer({
   youtubeId,
   scrollTargetId = "suite-parcours",
 }: WebinarPlayerProps) {
+  const { t } = useLocale();
   const [isPlaying, setIsPlaying] = useState(false);
   const [videoEnded, setVideoEnded] = useState(false);
   const trackedRef = useRef(false);
@@ -192,7 +194,7 @@ export function WebinarPlayer({
             whileHover={{ scale: 1.005 }}
             whileTap={{ scale: 0.995 }}
             transition={{ duration: 0.2 }}
-            aria-label="Lancer la présentation vidéo Bloom"
+            aria-label={t("Lancer la présentation vidéo Bloom")}
             className="group relative flex h-full w-full cursor-pointer flex-col items-center justify-center gap-5 px-6 text-center"
           >
             {/* Miniature réelle avec voile éditorial sombre */}
@@ -223,7 +225,7 @@ export function WebinarPlayer({
             </span>
 
             <span className="relative z-10 font-serif text-xl text-[#F3EFE6] sm:text-2xl">
-              Lancer la présentation vidéo
+              {t("Lancer la présentation vidéo")}
             </span>
           </motion.button>
         ) : (
@@ -231,7 +233,7 @@ export function WebinarPlayer({
             ref={iframeRef}
             id={iframeDomId}
             src={`https://www.youtube-nocookie.com/embed/${sanitizedId}?autoplay=1&rel=0&enablejsapi=1${originParam}`}
-            title="Présentation vidéo Bloom — Découvre ce qui peut t’empêcher de t’exprimer librement"
+            title={t("Présentation vidéo Bloom — Découvre ce qui peut t’empêcher de t’exprimer librement")}
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
             allowFullScreen
             className="h-full w-full border-0"

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LanguageSwitch, LocalText } from "@/components/locale-provider";
 
 export type JourneyStage =
   | "parcours"
@@ -37,6 +38,7 @@ export function BloomHeader({
         Bloom<span className={isDark ? "text-[#D9805F]" : "text-[#B84A2E]"}>.</span>
       </span>
 
+      <div className="flex items-center gap-3 sm:gap-5">
       {rightAction && (
         <Link
           href={rightAction.href}
@@ -46,9 +48,11 @@ export function BloomHeader({
               : "text-[#1C1A17]/65 hover:text-[#B84A2E]"
           }`}
         >
-          {rightAction.label}
+          <LocalText>{rightAction.label}</LocalText>
         </Link>
       )}
+      <LanguageSwitch />
+      </div>
     </header>
   );
 }

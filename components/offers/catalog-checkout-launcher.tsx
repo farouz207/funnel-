@@ -1,5 +1,7 @@
 "use client";
 
+import { LocalText, useLocale } from "@/components/locale-provider";
+
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { trackUpsellEvent } from "@/components/offers/upsell-analytics";
@@ -19,6 +21,7 @@ const COUNTRIES = [
 ] as const;
 
 export function CatalogCheckoutLauncher({ orderType, parentOrderId, allowDecline = true, analytics, ctaLabel }: CatalogCheckoutLauncherProps) {
+  const { t } = useLocale();
   const router = useRouter();
   const [lastName, setLastName] = useState("");
   const [phoneNumber, setPhoneNumber] = useState("");
@@ -81,28 +84,28 @@ export function CatalogCheckoutLauncher({ orderType, parentOrderId, allowDecline
       <form onSubmit={startCheckout} className="space-y-4">
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="space-y-1.5 text-xs font-medium text-[#1C1A17]/75">
-            Nom
+            <LocalText>{"Nom"}</LocalText>
             <input value={lastName} onChange={(event) => setLastName(event.target.value)} required minLength={2} maxLength={80} autoComplete="family-name" className="min-h-[46px] w-full rounded-xl border border-[#D8CFC0] bg-[#FAF7F0] px-3.5 text-sm text-[#1C1A17] outline-none focus:border-[#B84A2E]" />
           </label>
           <label className="space-y-1.5 text-xs font-medium text-[#1C1A17]/75">
-            Pays du téléphone
+            {t("Pays du téléphone")}
             <select value={phoneCountryCode} onChange={(event) => setPhoneCountryCode(event.target.value)} className="min-h-[46px] w-full rounded-xl border border-[#D8CFC0] bg-[#FAF7F0] px-3.5 text-sm text-[#1C1A17] outline-none focus:border-[#B84A2E]">
               {COUNTRIES.map(([code, label]) => <option value={code} key={code}>{label}</option>)}
             </select>
           </label>
         </div>
         <label className="block space-y-1.5 text-xs font-medium text-[#1C1A17]/75">
-          Téléphone
+          {t("Téléphone")}
           <input value={phoneNumber} onChange={(event) => setPhoneNumber(event.target.value)} required type="tel" inputMode="tel" maxLength={25} autoComplete="tel-national" className="min-h-[46px] w-full rounded-xl border border-[#D8CFC0] bg-[#FAF7F0] px-3.5 text-sm text-[#1C1A17] outline-none focus:border-[#B84A2E]" />
         </label>
         <button type="submit" disabled={busy} className="bloom-purchase-button inline-flex min-h-[54px] w-full items-center justify-center gap-3 rounded-full bg-[#1C1A17] px-7 text-sm font-medium text-[#F3EFE6] transition-colors hover:bg-[#B84A2E] disabled:cursor-wait disabled:opacity-60">
-          {busy ? "Ouverture du paiement Chariow…" : ctaLabel ?? (orderType === "upsell" ? "Payer cette ressource avec Chariow" : "Payer avec Chariow")} <span aria-hidden="true">→</span>
+          {t(busy ? "Ouverture du paiement Chariow…" : ctaLabel ?? (orderType === "upsell" ? "Payer cette ressource avec Chariow" : "Payer avec Chariow"))} <span aria-hidden="true">→</span>
         </button>
       </form>
-      {orderType === "upsell" && allowDecline && <button type="button" onClick={declineOffer} disabled={busy} className="min-h-[44px] text-sm text-[#1C1A17]/60 underline decoration-[#D8CFC0] underline-offset-4 hover:text-[#B84A2E] disabled:opacity-60">Non merci, continuer sans cet achat</button>}
-      <p className="text-xs leading-relaxed text-[#1C1A17]/55">{orderType === "upsell"
+      {orderType === "upsell" && allowDecline && <button type="button" onClick={declineOffer} disabled={busy} className="min-h-[44px] text-sm text-[#1C1A17]/60 underline decoration-[#D8CFC0] underline-offset-4 hover:text-[#B84A2E] disabled:opacity-60"><LocalText>{"Non merci, continuer sans cet achat"}</LocalText></button>}
+      <p className="text-xs leading-relaxed text-[#1C1A17]/55">{t(orderType === "upsell"
         ? "Cette offre correspond à une commande distincte. Après confirmation par Chariow, tu reviendras à l’étape de confirmation pour découvrir la suite du tunnel."
-        : "Le paiement est traité sur la page sécurisée de Chariow. Après sa confirmation, tu reviendras ici pour la suite personnalisée du tunnel."}</p>
+        : "Le paiement est traité sur la page sécurisée de Chariow. Après sa confirmation, tu reviendras ici pour la suite personnalisée du tunnel.")}</p>
       {error && <p role="alert" className="text-sm leading-relaxed text-[#8F3523]">{error}</p>}
       {notice && <p role="status" className="text-sm leading-relaxed text-[#1C1A17]/70">{notice}</p>}
     </div>

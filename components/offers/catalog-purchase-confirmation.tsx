@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { LocaleAlternative } from "@/components/locale-alternative";
+import { FloatingAction } from "@/components/ui/floating-action";
 import { BloomHeader } from "@/components/ui/bloom-header";
 import { Reveal } from "@/components/ui/reveal";
 
@@ -43,6 +45,16 @@ export function CatalogPurchaseConfirmation({
     <div className="min-h-dvh bg-[#F3EFE6] text-[#1C1A17]">
       <div className="mx-auto max-w-[820px] px-5 py-6 sm:px-10 sm:py-12">
         <BloomHeader stage="confirmation" theme="light" />
+        <LocaleAlternative english={
+          <main className="space-y-6 py-8 pb-24">
+            <h1 className="font-serif text-4xl">{declined ? "Your choice has been saved" : testMode ? "Test order confirmed" : `${firstName ? firstName + ", " : ""}your purchase is confirmed`}</h1>
+            <p className="text-sm leading-relaxed">{testMode ? "This was a simulation. No payment, delivery email or product access was triggered." : declined ? "Your receipt includes only your confirmed purchases." : "Check your email for your access details from Chariow."}</p>
+            {showReceipt && <section className="space-y-3"><h2 className="font-serif text-2xl">Your receipt</h2>
+              {items.map((item) => <div key={item.orderId} className="rounded-2xl border border-[#D8CFC0] p-4"><p className="font-medium">{item.productName}</p><p className="break-all text-xs">Reference · {item.transactionId}</p><p className="text-sm">{item.amountLabel}</p></div>)}
+            </section>}
+            {!declined && (nextOfferPreview?.href || nextStepHref) && <FloatingAction href={nextOfferPreview?.href || nextStepHref!} label="Explore the next step" />}
+          </main>
+        }>
         <main className="space-y-9 py-8 sm:py-12">
           <Reveal>
             <header className="space-y-5 border-l-2 border-[#B84A2E] pl-5 sm:pl-7">
@@ -103,7 +115,7 @@ export function CatalogPurchaseConfirmation({
           </Reveal>}
 
           {!declined && nextOfferPreview && <Reveal delay={0.1}>
-            <section className="space-y-4 border-l-2 border-[#B84A2E] bg-[#FAF7F0] px-5 py-6 sm:px-7">
+            <section id="next-offer" className="space-y-4 border-l-2 border-[#B84A2E] bg-[#FAF7F0] px-5 py-6 sm:px-7">
               <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#B84A2E]">Pour explorer un autre angle</p>
               <h2 className="max-w-3xl font-serif text-2xl leading-tight sm:text-3xl">{nextOfferPreview.rationale}</h2>
               <Link href={nextOfferPreview.href} className="inline-flex min-h-[42px] items-center justify-center rounded-full bg-[#1C1A17] px-5 text-sm font-medium text-[#F3EFE6] transition-colors hover:bg-[#B84A2E]">{nextOfferPreview.buttonLabel} →</Link>
@@ -122,7 +134,10 @@ export function CatalogPurchaseConfirmation({
                 : null}
             </section>
           </Reveal>}
+          {!declined && nextOfferPreview && <FloatingAction targetId="next-offer" href={nextOfferPreview.href} label={nextOfferPreview.buttonLabel} />}
+          {!declined && !nextOfferPreview && nextStepHref && <FloatingAction href={nextStepHref} label="Découvrir la prochaine étape" />}
         </main>
+        </LocaleAlternative>
       </div>
     </div>
   );

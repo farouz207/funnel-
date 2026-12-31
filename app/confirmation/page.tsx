@@ -1,5 +1,7 @@
+import { LocalText } from "@/components/locale-provider";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { FloatingAction } from "@/components/ui/floating-action";
 import { RefreshStatusButton } from "@/components/offers/refresh-status-button";
 import { BloomHeader } from "@/components/ui/bloom-header";
 import { Reveal } from "@/components/ui/reveal";
@@ -245,7 +247,7 @@ export default async function ConfirmationPage({
               <div className="space-y-8">
                 <section className="space-y-3">
                   <p className="text-xs font-medium uppercase tracking-[0.2em] text-[#B84A2E]">
-                    Accès confirmé
+                    <LocalText>{"Accès confirmé"}</LocalText>
                   </p>
                   <h1 className="font-serif text-[2rem] leading-[1.12] text-[#1C1A17] sm:text-[2.75rem]">
                     Merci{profile?.firstName ? `, ${profile.firstName}` : ""}.
@@ -288,9 +290,10 @@ export default async function ConfirmationPage({
                   })}
                 </section>
                 {syncedOrder?.orderType === "primary" && syncedOrder.productCode === "catalog" && upsell !== "declined" && !paidOrders.some((order) => order.orderType === "upsell") && (
-                  <section className="grid gap-4 border-t border-[#D8CFC0] pt-6 sm:grid-cols-[1fr_auto] sm:items-center">
+                  <section id="confirmation-next" className="grid gap-4 border-t border-[#D8CFC0] pt-6 sm:grid-cols-[1fr_auto] sm:items-center">
                     <p className="max-w-2xl text-sm leading-[1.75] text-[#1C1A17]/70">Ta commande principale est confirmée. Une offre complémentaire distincte est disponible si tu souhaites poursuivre ce travail sous un autre angle.</p>
-                    <Link href={`/parcours/upsell?order_id=${encodeURIComponent(syncedOrder.id)}`} className="inline-flex min-h-[48px] items-center justify-center rounded-full bg-[#1C1A17] px-7 text-sm font-medium text-[#F3EFE6] transition-colors hover:bg-[#B84A2E]">Découvrir l’offre complémentaire →</Link>
+                    <FloatingAction targetId="confirmation-next" href={`/parcours/upsell?order_id=${encodeURIComponent(syncedOrder.id)}`} label="Découvrir la ressource complémentaire" />
+                    <Link href={`/parcours/upsell?order_id=${encodeURIComponent(syncedOrder.id)}`} className="inline-flex min-h-[48px] items-center justify-center rounded-full bg-[#1C1A17] px-7 text-sm font-medium text-[#F3EFE6] transition-colors hover:bg-[#B84A2E]"><LocalText>{"Découvrir l’offre complémentaire →"}</LocalText></Link>
                   </section>
                 )}
                 {upsell === "declined" && <p className="text-sm leading-relaxed text-[#1C1A17]/65">L’offre complémentaire a été refusée. Seule la commande principale est affichée ici.</p>}
@@ -301,7 +304,7 @@ export default async function ConfirmationPage({
               <section className="space-y-6 border-l-2 border-[#B84A2E] pl-5 sm:pl-7">
                 <div className="space-y-3">
                   <p className="text-xs font-medium uppercase tracking-[0.2em] text-[#B84A2E]">
-                    En attente de confirmation
+                    <LocalText>{"En attente de confirmation"}</LocalText>
                   </p>
                   <h1 className="font-serif text-2xl leading-[1.15] text-[#1C1A17] sm:text-3xl">
                     {sale && paymentsEnabled
@@ -327,7 +330,7 @@ export default async function ConfirmationPage({
                       href="/offre-guide"
                       className="inline-flex min-h-[50px] items-center justify-center rounded-full bg-[#1C1A17] px-8 py-3 text-sm font-medium text-[#F3EFE6] transition-colors hover:bg-[#B84A2E]"
                     >
-                      Découvrir Parle, Ose, Impact →
+                      <LocalText>{"Découvrir Parle, Ose, Impact →"}</LocalText>
                     </Link>
                   )}
                 </div>
@@ -339,7 +342,7 @@ export default async function ConfirmationPage({
           <Reveal delay={0.1}>
             <section className="space-y-4">
               <h2 className="font-serif text-2xl text-[#1C1A17]">
-                Pour accéder à ton guide
+                <LocalText>{"Pour accéder à ton guide"}</LocalText>
               </h2>
               <div className="divide-y divide-[#D8CFC0] border-y border-[#D8CFC0] text-sm">
                 <div className="flex items-baseline gap-4 py-4">
@@ -357,7 +360,7 @@ export default async function ConfirmationPage({
                   </span>
                   <p className="leading-relaxed text-[#1C1A17]/85">
                     Si tu ne le vois pas sous deux minutes, regarde dans tes{" "}
-                    <em>Courriers indésirables</em> ou <em>Promotions</em>.
+                    <em><LocalText>{"Courriers indésirables"}</LocalText></em> ou <em>Promotions</em>.
                   </p>
                 </div>
                 <div className="flex items-baseline gap-4 py-4">
@@ -383,7 +386,7 @@ export default async function ConfirmationPage({
           <Reveal delay={0.15}>
             <section className="space-y-4 rounded-2xl border border-[#1C1A17]/15 bg-[#1C1A17] p-6 text-[#F3EFE6] sm:p-8">
               <p className="text-xs font-medium uppercase tracking-[0.2em] text-[#D9805F]">
-                Canal WhatsApp Bloom
+                <LocalText>{"Canal WhatsApp Bloom"}</LocalText>
               </p>
               <h2 className="font-serif text-2xl leading-snug">
                 Garder le lien en douceur
@@ -400,7 +403,7 @@ export default async function ConfirmationPage({
                   rel="noopener noreferrer"
                   className="inline-flex min-h-[48px] w-full items-center justify-center gap-3 rounded-full bg-[#D9805F] px-8 py-3 text-sm font-medium text-[#1C1A17] transition-all hover:-translate-y-0.5 hover:bg-[#F3EFE6] sm:w-auto"
                 >
-                  <span>Rejoindre le canal WhatsApp</span>
+                  <span><LocalText>{"Rejoindre le canal WhatsApp"}</LocalText></span>
                   <span aria-hidden="true">→</span>
                 </a>
               ) : (

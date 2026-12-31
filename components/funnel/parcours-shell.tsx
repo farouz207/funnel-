@@ -1,6 +1,5 @@
 "use client";
 
-import { motion } from "motion/react";
 import type { ReactNode } from "react";
 import { BloomHeader } from "@/components/ui/bloom-header";
 
@@ -34,13 +33,7 @@ export function ParcoursShell({
       </div>
 
       <main className="mx-auto max-w-[660px] px-5 pb-12 pt-6 sm:px-10 sm:pb-24 sm:pt-14">
-        <motion.div
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-        >
-          {children}
-        </motion.div>
+        {children}
       </main>
     </div>
   );

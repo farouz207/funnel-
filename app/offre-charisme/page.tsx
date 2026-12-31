@@ -1,3 +1,4 @@
+import { LocalText } from "@/components/locale-provider";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CheckoutLauncher } from "@/components/offers/checkout-launcher";
@@ -129,7 +130,7 @@ export default async function OffreCharismePage({
               <ul className="mt-6 divide-y divide-[#D8CFC0]/15 border-y border-[#D8CFC0]/15 text-xs text-[#F3EFE6]/70">
                 {config.reassurancePoints.map((point) => (
                   <li key={point} className="py-3">
-                    {point}
+                    <LocalText>{point}</LocalText>
                   </li>
                 ))}
               </ul>
@@ -148,7 +149,7 @@ export default async function OffreCharismePage({
                     {config.title}
                   </h1>
                   <p className="text-[0.96875rem] leading-[1.68] text-[#F3EFE6]/80 sm:text-[1.0625rem]">
-                    {config.subtitle}
+                    <LocalText>{config.subtitle}</LocalText>
                   </p>
                 </div>
 
@@ -183,7 +184,7 @@ export default async function OffreCharismePage({
             <Reveal delay={0.06}>
               <section className="space-y-4 border-t border-[#D8CFC0]/20 pt-8">
                 <h2 className="font-serif text-xl text-[#F3EFE6] sm:text-2xl">
-                  {config.themesHeading}
+                  <LocalText>{config.themesHeading}</LocalText>
                 </h2>
                 <div className="divide-y divide-[#D8CFC0]/15 border-y border-[#D8CFC0]/15">
                   {config.themes.map((theme) => (
@@ -195,7 +196,7 @@ export default async function OffreCharismePage({
                         {theme.number}
                       </span>
                       <span className="text-sm text-[#F3EFE6]/85">
-                        {theme.title}
+                        <LocalText>{theme.title}</LocalText>
                       </span>
                     </div>
                   ))}
@@ -207,7 +208,7 @@ export default async function OffreCharismePage({
             <Reveal delay={0.1}>
               <section className="space-y-4">
                 <h2 className="font-serif text-xl text-[#F3EFE6] sm:text-2xl">
-                  {config.benefitsHeading}
+                  <LocalText>{config.benefitsHeading}</LocalText>
                 </h2>
                 <ul className="divide-y divide-[#D8CFC0]/15 border-y border-[#D8CFC0]/15 text-sm text-[#F3EFE6]/80">
                   {config.benefits.map((benefit) => (
@@ -216,7 +217,7 @@ export default async function OffreCharismePage({
                         aria-hidden="true"
                         className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#D9805F]"
                       />
-                      <span className="leading-relaxed">{benefit}</span>
+                      <span className="leading-relaxed"><LocalText>{benefit}</LocalText></span>
                     </li>
                   ))}
                 </ul>

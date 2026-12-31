@@ -1,5 +1,7 @@
+import { LocalText } from "@/components/locale-provider";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { FloatingAction } from "@/components/ui/floating-action";
 import { BloomHeader } from "@/components/ui/bloom-header";
 import { ProductPresentation } from "@/components/catalog/product-presentation";
 import { UpsellDecisionButtons } from "@/components/funnel/upsell-decision-buttons";
@@ -85,32 +87,32 @@ export default async function UpsellCheckoutPage({ searchParams }: UpsellCheckou
           {!validParent || !personalization || !parentOrder ? (
             <section className="space-y-4 border-l-2 border-[#B84A2E] pl-5">
               <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#B84A2E]">Commande</p>
-              <h1 className="font-serif text-3xl">Cette étape suit une commande vérifiée.</h1>
+              <h1 className="font-serif text-3xl"><LocalText>{"Cette étape suit une commande vérifiée."}</LocalText></h1>
               <p className="text-sm leading-relaxed text-[#1C1A17]/70">Reviens au parcours associé à ta session pour vérifier cette proposition.</p>
-              <Link href="/parcours" className="inline-flex min-h-[46px] items-center rounded-full bg-[#1C1A17] px-6 text-sm text-[#F3EFE6]">Reprendre le parcours →</Link>
+              <Link href="/parcours" className="inline-flex min-h-[46px] items-center rounded-full bg-[#1C1A17] px-6 text-sm text-[#F3EFE6]"><LocalText>{"Reprendre le parcours →"}</LocalText></Link>
             </section>
           ) : offer?.decisionStatus === "accepted" ? (
             <section className="space-y-4 border-l-2 border-[#B84A2E] pl-5">
               <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#B84A2E]">Déjà confirmé</p>
-              <h1 className="font-serif text-3xl">Cette commande a déjà été enregistrée.</h1>
+              <h1 className="font-serif text-3xl"><LocalText>{"Cette commande a déjà été enregistrée."}</LocalText></h1>
               <Link href={isTest && "upsellTestOrderId" in offer && offer.upsellTestOrderId
                 ? `/confirmation?test_order=${encodeURIComponent(offer.upsellTestOrderId)}`
                 : "externalUpsellSaleId" in offer && offer.externalUpsellSaleId
                   ? `/confirmation?sale=${encodeURIComponent(offer.externalUpsellSaleId)}`
-                  : confirmationHref} className="inline-flex min-h-[46px] items-center rounded-full bg-[#1C1A17] px-6 text-sm text-[#F3EFE6]">Voir la confirmation →</Link>
+                  : confirmationHref} className="inline-flex min-h-[46px] items-center rounded-full bg-[#1C1A17] px-6 text-sm text-[#F3EFE6]"><LocalText>{"Voir la confirmation →"}</LocalText></Link>
             </section>
           ) : offer?.decisionStatus === "declined" || offer?.decisionStatus === "unavailable" || !offer ? (
             <section className="space-y-4 border-l-2 border-[#B84A2E] pl-5">
               <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#B84A2E]">Commande indisponible</p>
-              <h1 className="font-serif text-3xl">Cette proposition ne peut pas être commandée.</h1>
+              <h1 className="font-serif text-3xl"><LocalText>{"Cette proposition ne peut pas être commandée."}</LocalText></h1>
               <p className="text-sm leading-relaxed text-[#1C1A17]/70">Aucun paiement ne sera lancé depuis cette page.</p>
             </section>
           ) : !product || !entry ? (
             <section className="space-y-4 border-l-2 border-[#B84A2E] pl-5">
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#B84A2E]">Vérification requise</p>
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#B84A2E]"><LocalText>{"Vérification requise"}</LocalText></p>
               <h1 className="font-serif text-3xl">Le produit ou son tarif ne peut pas être vérifié actuellement.</h1>
               <p className="text-sm leading-relaxed text-[#1C1A17]/70">La commande reste fermée tant que Chariow ne confirme pas le produit publié et son prix courant.</p>
-              <Link href={currentHref} className="inline-flex min-h-[46px] items-center rounded-full border border-[#1C1A17]/25 px-6 text-sm">Retour à la présentation →</Link>
+              <Link href={currentHref} className="inline-flex min-h-[46px] items-center rounded-full border border-[#1C1A17]/25 px-6 text-sm"><LocalText>{"Retour à la présentation →"}</LocalText></Link>
             </section>
           ) : (
             <>
@@ -124,10 +126,10 @@ export default async function UpsellCheckoutPage({ searchParams }: UpsellCheckou
                   <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#B84A2E]">Cette commande</p>
                   <h2 className="font-serif text-2xl leading-tight sm:text-3xl">{product.name}</h2>
                   <p className="text-lg font-medium">{formatOfferPrice({ priceValue: product.priceValue, currency: product.currency, fallbackFormatted: product.priceFormatted ?? "Prix vérifié auprès de Chariow" })}</p>
-                  <p className="text-xs leading-relaxed text-[#1C1A17]/55">Achat unique. Le tarif exact sera confirmé par Chariow avant tout paiement.</p>
+                  <p className="text-xs leading-relaxed text-[#1C1A17]/55"><LocalText>{"Achat unique. Le tarif exact sera confirmé par Chariow avant tout paiement."}</LocalText></p>
                 </div>
               </section>
-              <section className="space-y-5 py-7">
+              <section id="checkout-actions" className="scroll-mt-6 space-y-5 py-7">
                 {isTest && currentTestOrder
                   ? <UpsellDecisionButtons
                     parentTestOrderId={currentTestOrder.id}
@@ -148,6 +150,8 @@ export default async function UpsellCheckoutPage({ searchParams }: UpsellCheckou
                     : null}
                 <Link href={currentHref} className="inline-flex min-h-[42px] items-center text-sm text-[#1C1A17]/60 underline decoration-[#D8CFC0] underline-offset-4">Relire la présentation de {product.name}</Link>
               </section>
+              <FloatingAction targetId="checkout-actions" href="#checkout-actions" label="Voir les options de commande" />
+              <div className="h-20" aria-hidden="true" />
             </>
           )}
         </main>

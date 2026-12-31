@@ -3,6 +3,8 @@ import { DM_Sans, Fraunces } from "next/font/google";
 import type { ReactNode } from "react";
 import { Analytics } from "@vercel/analytics/next";
 import { MotionProvider } from "@/components/motion-provider";
+import { LocaleProvider } from "@/components/locale-provider";
+import { MagneticPointer } from "@/components/ui/magnetic-pointer";
 import { SITE_ORIGIN } from "@/lib/bloom/site-url";
 import "./globals.css";
 
@@ -72,7 +74,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             __html: JSON.stringify(websiteJsonLd).replace(/</g, "\\u003c"),
           }}
         />
-        <MotionProvider>{children}</MotionProvider>
+        <LocaleProvider><MotionProvider>{children}<MagneticPointer /></MotionProvider></LocaleProvider>
         <Analytics />
       </body>
     </html>

@@ -244,11 +244,35 @@ export const SMART_FUNNEL_CONFIG: SmartNeedConfig[] = [
 ];
 
 export const QUESTION_PROMPTS = [
-  "Qu’aimerais-tu le plus changer dans ta vie actuellement ?",
-  "Qu’est-ce qui te bloque le plus aujourd’hui ?",
-  "Dans quelles situations ressens-tu le plus ce problème ?",
-  "Si tu pouvais changer une seule chose dès maintenant, laquelle choisirais-tu ?",
+  "Dans quel domaine veux-tu avancer ?",
+  "Qu’est-ce qui te freine le plus ?",
+  "Quand le ressens-tu le plus ?",
+  "Quel changement veux-tu commencer ?",
 ] as const;
+
+// The first screen groups the catalog into four paths. The visitor then
+// chooses one of three specific needs before the remaining questions.
+export const SMART_NEED_GROUPS: { id: string; label: string; description: string; needs: readonly NeedId[] }[] = [
+  { id: "expression", label: "M’exprimer avec assurance", description: "Confiance, parole et présence", needs: ["confidence", "communication", "charisma"] },
+  { id: "action", label: "Avancer dans mes projets", description: "Discipline, temps et objectifs", needs: ["discipline", "productivity", "achievement"] },
+  { id: "relations", label: "Mieux gérer mes relations", description: "Émotions, relations et résilience", needs: ["emotional_intelligence", "relationships", "resilience"] },
+  { id: "equilibre", label: "Me retrouver et m’équilibrer", description: "Connaissance de soi, bien-être et sens", needs: ["self_knowledge", "wellbeing", "meaning"] },
+];
+
+export const GUIDED_BLOCKER_QUESTIONS: Record<NeedId, string> = {
+  self_knowledge: "Qu’est-ce qui t’empêche de mieux te connaître ?",
+  confidence: "Qu’est-ce qui fait le plus douter de toi ?",
+  resilience: "Qu’est-ce qui te fait perdre ton élan ?",
+  discipline: "Qu’est-ce qui casse ton rythme ?",
+  productivity: "Qu’est-ce qui te fait perdre du temps ?",
+  emotional_intelligence: "Qu’est-ce qui est le plus difficile avec tes émotions ?",
+  relationships: "Qu’est-ce qui complique tes relations ?",
+  wellbeing: "Qu’est-ce qui pèse le plus sur ton équilibre ?",
+  achievement: "Qu’est-ce qui freine tes projets ?",
+  meaning: "Qu’est-ce qui te fait perdre ton sentiment de direction ?",
+  communication: "Qu’est-ce qui te gêne quand tu prends la parole ?",
+  charisma: "Qu’est-ce qui te freine dans les échanges ?",
+};
 
 export function getNeedConfig(needId: string) {
   return SMART_FUNNEL_CONFIG.find((item) => item.needId === needId) ?? null;
@@ -277,7 +301,12 @@ export function getOutcomeOptions(
   if (!config || !blocker || !context) return [];
   const allowed = new Set(blocker.outcomeIds.filter((id) => context.outcomeIds.includes(id)));
   const conditioned = config.outcomes.filter((outcome) => allowed.has(outcome.id));
-  if (conditioned.length > 0) return conditioned;
+  if (conditioned.length >= 2) return conditioned;
+  if (conditioned.length === 1) {
+    const alternatives = config.outcomes.filter((outcome) =>
+      outcome.id !== conditioned[0].id && context.outcomeIds.includes(outcome.id));
+    return [...conditioned, ...alternatives];
+  }
   // Keep every path answerable when two independent filters do not overlap.
   // Q3 remains the active filter in this rare case; Q2 still contributes to scoring.
   return config.outcomes.filter((outcome) => context.outcomeIds.includes(outcome.id));

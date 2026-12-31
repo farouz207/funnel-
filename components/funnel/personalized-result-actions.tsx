@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useLocale } from "@/components/locale-provider";
 import { useRouter } from "next/navigation";
 
 export function ModuleViewTracker({ moduleId }: { moduleId: string }) {
@@ -21,6 +22,7 @@ export function PersonalizedTestOrderButton({ productId, testOrdersEnabled }: { 
 
 export function CatalogTestOrderButton({ productId, testOrdersEnabled, label }: { productId: string; testOrdersEnabled: boolean; label: string }) {
   const router = useRouter();
+  const { t } = useLocale();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -59,7 +61,7 @@ export function CatalogTestOrderButton({ productId, testOrdersEnabled, label }: 
   return (
     <div className="space-y-3">
       <button type="button" onClick={startTestOrder} disabled={!testOrdersEnabled || busy} className="inline-flex min-h-[52px] w-full items-center justify-center gap-3 rounded-full bg-[#1C1A17] px-7 text-sm font-medium text-[#F3EFE6] transition-colors hover:bg-[#B84A2E] disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto">
-        {busy ? "Vérification en cours…" : testOrdersEnabled ? label : "Mode test désactivé"}
+        {t(busy ? "Vérification en cours…" : testOrdersEnabled ? label : "Mode test désactivé")}
         {!busy && testOrdersEnabled && <span aria-hidden="true">→</span>}
       </button>
       <p className="max-w-xl text-xs leading-relaxed text-[#1C1A17]/60">La vérification crée une commande de test non payée. Aucun paiement, email de livraison ni accès produit n’est déclenché.</p>

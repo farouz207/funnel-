@@ -1,3 +1,5 @@
+import { LocalText } from "@/components/locale-provider";
+import { FloatingAction } from "@/components/ui/floating-action";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BloomHeader } from "@/components/ui/bloom-header";
@@ -39,14 +41,12 @@ export default function WebinairePage() {
               <h1 className="font-serif text-[1.95rem] leading-[1.12] text-[#F3EFE6] sm:text-[2.8rem]">
                 Découvre ce qui peut t’empêcher de{" "}
                 <em className="italic font-normal text-[#D9805F]">
-                  t’exprimer librement
+                  <LocalText>{"t’exprimer librement"}</LocalText>
                 </em>
                 .
               </h1>
               <p className="max-w-2xl text-[0.95rem] leading-relaxed text-[#F3EFE6]/75 sm:text-base">
-                Cette vidéo explore pourquoi les blocages s’installent au
-                moment de prendre la parole, et pose les premiers repères pour
-                retrouver du calme et de la clarté.
+                <LocalText>{"Cette vidéo explore pourquoi les blocages s’installent au moment de prendre la parole, et pose les premiers repères pour retrouver du calme et de la clarté."}</LocalText>
               </p>
             </div>
           </Reveal>
@@ -60,13 +60,13 @@ export default function WebinairePage() {
 
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#D8CFC0]/15 pt-5 text-xs text-[#F3EFE6]/60">
             <span>
-              La suite s’affichera automatiquement à la fin de la vidéo.
+              <LocalText>{"La suite s’affichera automatiquement à la fin de la vidéo."}</LocalText>
             </span>
             <a
               href="#suite-parcours"
               className="text-[#D9805F] underline decoration-[#D9805F]/40 underline-offset-4 transition-colors hover:text-[#F3EFE6]"
             >
-              Aller à la suite ↓
+              <LocalText>{"Aller à la suite ↓"}</LocalText>
             </a>
           </div>
         </main>
@@ -85,13 +85,10 @@ export default function WebinairePage() {
                   Passer à la pratique
                 </p>
                 <h2 className="font-serif text-[1.75rem] leading-[1.15] text-[#1C1A17] sm:text-[2.25rem]">
-                  Tu n’as pas besoin de changer qui tu es pour t’exprimer avec
-                  assurance.
+                  <LocalText>{"Tu n’as pas besoin de changer qui tu es pour t’exprimer avec assurance."}</LocalText>
                 </h2>
                 <p className="text-[0.95rem] leading-relaxed text-[#1C1A17]/80 sm:text-base">
-                  Comprendre d’où vient le blocage est la première étape. Pour le
-                  dépasser durablement, il faut des repères concrets et une
-                  pratique progressive.
+                  <LocalText>{"Comprendre d’où vient le blocage est la première étape. Pour le dépasser durablement, il faut des repères concrets et une pratique progressive."}</LocalText>
                 </p>
               </div>
             </Reveal>
@@ -103,7 +100,7 @@ export default function WebinairePage() {
                     01
                   </span>
                   <p className="text-[#1C1A17]/85">
-                    Clarifier tes idées avant même de prendre la parole.
+                    <LocalText>{"Clarifier tes idées avant même de prendre la parole."}</LocalText>
                   </p>
                 </div>
                 <div className="flex items-baseline gap-4 py-4">
@@ -111,8 +108,7 @@ export default function WebinairePage() {
                     02
                   </span>
                   <p className="text-[#1C1A17]/85">
-                    Apaiser les réactions physiques liées au stress et au regard
-                    des autres.
+                    <LocalText>{"Apaiser les réactions physiques liées au stress et au regard des autres."}</LocalText>
                   </p>
                 </div>
                 <div className="flex items-baseline gap-4 py-4">
@@ -134,11 +130,11 @@ export default function WebinairePage() {
                   href="/offre-guide"
                   className="inline-flex min-h-[52px] w-full items-center justify-center gap-3 rounded-full bg-[#1C1A17] px-9 py-3.5 text-sm font-medium text-[#F3EFE6] transition-all hover:-translate-y-0.5 hover:bg-[#B84A2E]"
                 >
-                  <span>Découvrir Parle, Ose, Impact</span>
+                  <span><LocalText>{"Découvrir Parle, Ose, Impact"}</LocalText></span>
                   <span aria-hidden="true">→</span>
                 </Link>
                 <p className="text-center text-xs text-[#1C1A17]/60 sm:text-left">
-                  Accès numérique immédiat après validation.
+                  <LocalText>{"Accès numérique immédiat après validation."}</LocalText>
                 </p>
               </div>
             </Reveal>
@@ -146,13 +142,14 @@ export default function WebinairePage() {
         </div>
       </section>
 
+      <FloatingAction targetId="suite-parcours" href="#suite-parcours" label="Découvrir la suite" />
       <footer className="border-t border-[#D8CFC0]/15 bg-[#1C1A17] px-5 py-6 text-xs text-[#F3EFE6]/55 sm:px-10">
         <div className="mx-auto max-w-[900px]">
           <Link
             href="/confidentialite"
             className="underline decoration-[#D8CFC0]/25 underline-offset-4 transition-colors hover:text-[#F3EFE6]"
           >
-            Confidentialité et gestion de tes données
+            <LocalText>{"Confidentialité et gestion de tes données"}</LocalText>
           </Link>
         </div>
       </footer>

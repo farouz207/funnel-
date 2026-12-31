@@ -2,6 +2,7 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useState } from "react";
+import { useLocale } from "@/components/locale-provider";
 
 interface MobileStickyCtaProps {
   targetId: string;
@@ -24,6 +25,7 @@ export function MobileStickyCta({
   helperText = "Accès après validation du paiement",
   variant = "light",
 }: MobileStickyCtaProps) {
+  const { t } = useLocale();
   const [isTargetVisible, setIsTargetVisible] = useState(false);
 
   useEffect(() => {
@@ -93,7 +95,7 @@ export function MobileStickyCta({
                   isDark ? "text-[#F3EFE6]/65" : "text-[#1C1A17]/65"
                 }`}
               >
-                {helperText}
+                {t(helperText)}
               </p>
             </div>
 
@@ -106,7 +108,7 @@ export function MobileStickyCta({
                   : "bg-[#B84A2E] text-[#F3EFE6] active:bg-[#1C1A17]"
               }`}
             >
-              <span>{ctaLabel}</span>
+              <span>{t(ctaLabel)}</span>
               <span aria-hidden="true">→</span>
             </button>
           </div>

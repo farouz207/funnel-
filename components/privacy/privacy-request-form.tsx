@@ -1,10 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import { useLocale, LocalText } from "@/components/locale-provider";
 
 type RequestType = "access" | "rectification" | "deletion";
 
 export function PrivacyRequestForm() {
+  const { t } = useLocale();
   const [email, setEmail] = useState("");
   const [requestType, setRequestType] = useState<RequestType>("deletion");
   const [details, setDetails] = useState("");
@@ -56,7 +58,7 @@ export function PrivacyRequestForm() {
         className="border-l-2 border-[#B84A2E] pl-5 py-2 space-y-2"
       >
         <p className="font-serif text-xl text-[#1C1A17]">
-          Ta demande a bien été enregistrée.
+          <LocalText>{"Ta demande a bien été enregistrée."}</LocalText>
         </p>
         <p className="text-sm leading-relaxed text-[#1C1A17]/75">
           Nous traiterons ta demande dans les meilleurs délais sur l’adresse
@@ -73,7 +75,7 @@ export function PrivacyRequestForm() {
           htmlFor="privacy-email"
           className="block text-sm font-medium text-[#1C1A17]"
         >
-          Adresse email concernée <span className="text-[#B84A2E]">*</span>
+          <LocalText>{"Adresse email concernée"}</LocalText> <span className="text-[#B84A2E]">*</span>
         </label>
         <input
           id="privacy-email"
@@ -92,7 +94,7 @@ export function PrivacyRequestForm() {
           htmlFor="privacy-type"
           className="block text-sm font-medium text-[#1C1A17]"
         >
-          Objet de ta demande
+          <LocalText>{"Objet de ta demande"}</LocalText>
         </label>
         <select
           id="privacy-type"
@@ -100,11 +102,9 @@ export function PrivacyRequestForm() {
           onChange={(e) => setRequestType(e.target.value as RequestType)}
           className="w-full border-b border-[#D8CFC0] bg-[#F3EFE6] py-2.5 text-sm text-[#1C1A17] focus:border-[#B84A2E] focus:outline-none"
         >
-          <option value="deletion">
-            Suppression de mes données et retrait du consentement
-          </option>
-          <option value="access">Accès à mes données enregistrées</option>
-          <option value="rectification">Rectification de mes informations</option>
+          <option value="deletion">{t("Suppression de mes données et retrait du consentement")}</option>
+          <option value="access">{t("Accès à mes données enregistrées")}</option>
+          <option value="rectification">{t("Rectification de mes informations")}</option>
         </select>
       </div>
 
@@ -113,8 +113,8 @@ export function PrivacyRequestForm() {
           htmlFor="privacy-details"
           className="block text-sm font-medium text-[#1C1A17]"
         >
-          Précisions{" "}
-          <span className="font-normal text-[#1C1A17]/50">(facultatif)</span>
+          {t("Précisions")}{" "}
+          <span className="font-normal text-[#1C1A17]/50">{t("(facultatif)")}</span>
         </label>
         <textarea
           id="privacy-details"
@@ -122,7 +122,7 @@ export function PrivacyRequestForm() {
           maxLength={1000}
           value={details}
           onChange={(e) => setDetails(e.target.value)}
-          placeholder="Indique toute information utile au traitement de ta demande."
+          placeholder={t("Indique toute information utile au traitement de ta demande.")}
           className="w-full resize-y border-b border-[#D8CFC0] bg-transparent py-2 text-sm text-[#1C1A17] placeholder:text-[#1C1A17]/35 focus:border-[#B84A2E] focus:outline-none"
         />
       </div>
@@ -141,7 +141,7 @@ export function PrivacyRequestForm() {
 
       {status === "error" && errorMessage && (
         <p role="alert" className="text-sm text-[#B84A2E]">
-          {errorMessage}
+          {t(errorMessage)}
         </p>
       )}
 
@@ -150,7 +150,7 @@ export function PrivacyRequestForm() {
         disabled={status === "submitting"}
         className="inline-flex min-h-[48px] cursor-pointer items-center justify-center rounded-full bg-[#1C1A17] px-8 py-3 text-sm font-medium text-[#F3EFE6] transition-colors hover:bg-[#B84A2E] disabled:opacity-65"
       >
-        {status === "submitting" ? "Envoi en cours…" : "Envoyer ma demande"}
+        {t(status === "submitting" ? "Envoi en cours…" : "Envoyer ma demande")}
       </button>
     </form>
   );

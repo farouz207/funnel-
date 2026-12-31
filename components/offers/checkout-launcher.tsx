@@ -1,5 +1,7 @@
 "use client";
 
+import { useLocale } from "@/components/locale-provider";
+
 import { motion } from "motion/react";
 import { useState, useSyncExternalStore } from "react";
 import { loadFunnelDraft, useIsClientHydrated } from "@/lib/bloom/funnel-storage";
@@ -117,6 +119,7 @@ export function CheckoutLauncher({
   mode,
   nextTestRoute,
 }: CheckoutLauncherProps) {
+  const { t } = useLocale();
   const hydrated = useIsClientHydrated();
   const checkoutDraft = useSyncExternalStore(
     subscribeCheckoutDraft,
@@ -287,7 +290,7 @@ export function CheckoutLauncher({
         >
           <div className="space-y-1">
             <p className={`text-xs font-semibold uppercase tracking-[0.16em] ${isDark ? "text-[#D9805F]" : "text-[#B84A2E]"}`}>
-              Commande de test · non payée
+              {t("Commande de test · non payée")}
             </p>
             <h3 className={`font-serif text-xl ${isDark ? "text-[#F3EFE6]" : "text-[#1C1A17]"}`}>
               {testOrder.productName}
@@ -296,35 +299,35 @@ export function CheckoutLauncher({
 
           <dl className={`grid gap-2 text-xs leading-relaxed ${isDark ? "text-[#F3EFE6]/75" : "text-[#1C1A17]/75"}`}>
             <div className="flex flex-wrap gap-x-2">
-              <dt className="font-medium">Référence test :</dt>
+              <dt className="font-medium">{t("Référence test :")}</dt>
               <dd className="break-all">{testOrder.id}</dd>
             </div>
             <div className="flex flex-wrap gap-x-2">
-              <dt className="font-medium">Produit Chariow :</dt>
+              <dt className="font-medium">{t("Produit Chariow :")}</dt>
               <dd>{testOrder.productId} · {testOrder.productStatus}</dd>
             </div>
             <div className="flex flex-wrap gap-x-2">
-              <dt className="font-medium">Client de la session :</dt>
+              <dt className="font-medium">{t("Client de la session :")}</dt>
               <dd>{testOrder.customer.firstName}{testOrder.customer.lastName ? ` ${testOrder.customer.lastName}` : ""} · {testOrder.customer.email}</dd>
             </div>
             <div className="flex flex-wrap gap-x-2">
-              <dt className="font-medium">État de paiement :</dt>
-              <dd>non payé — simulation uniquement</dd>
+              <dt className="font-medium">{t("État de paiement :")}</dt>
+              <dd>{t("non payé — simulation uniquement")}</dd>
             </div>
             <div className="flex flex-wrap gap-x-2">
-              <dt className="font-medium">Vérification :</dt>
+              <dt className="font-medium">{t("Vérification :")}</dt>
               <dd>{testOrder.verificationStatus === "verified" ? "produit confirmé" : testOrder.verificationStatus === "unavailable" ? "produit indisponible" : "à vérifier"}</dd>
             </div>
           </dl>
 
           {error && (
             <p role="alert" className={`text-sm ${isDark ? "text-[#D9805F]" : "text-[#B84A2E]"}`}>
-              {error}
+              {t(error)}
             </p>
           )}
 
           <p className={`text-xs leading-relaxed ${isDark ? "text-[#F3EFE6]/60" : "text-[#1C1A17]/60"}`}>
-            Aucune transaction, aucun email de livraison et aucun Pulse ne sont déclenchés par cette simulation.
+            {t("Aucune transaction, aucun email de livraison et aucun Pulse ne sont déclenchés par cette simulation.")}
           </p>
 
           {testOrder.verificationStatus === "verified" ? (
@@ -336,7 +339,7 @@ export function CheckoutLauncher({
                   : "bg-[#B84A2E] text-[#F3EFE6] hover:bg-[#1C1A17]"
               }`}
             >
-              Continuer le parcours de test →
+              {t("Continuer le parcours de test →")}
             </a>
           ) : (
             <button
@@ -349,7 +352,7 @@ export function CheckoutLauncher({
                   : "border-[#B84A2E]/45 text-[#1C1A17] hover:bg-[#B84A2E]/[0.06]"
               }`}
             >
-              {isVerifying ? "Vérification en lecture seule…" : "Vérifier la commande de test"}
+              {t(isVerifying ? "Vérification en lecture seule…" : "Vérifier la commande de test")}
             </button>
           )}
         </section>
@@ -373,7 +376,7 @@ export function CheckoutLauncher({
           onClick={() => setEditingIdentity(true)}
           className="cursor-pointer rounded-full px-2.5 py-1 underline underline-offset-4 hover:text-[#B84A2E]"
         >
-          Modifier
+          {t("Modifier")}
         </button>
         </div>
       )}
@@ -386,7 +389,7 @@ export function CheckoutLauncher({
                 htmlFor={`checkout-firstname-${productCode}`}
                 className={`block text-xs font-medium ${labelClass}`}
               >
-                Prénom *
+                {t("Prénom *")}
               </label>
               <input
                 id={`checkout-firstname-${productCode}`}
@@ -395,7 +398,7 @@ export function CheckoutLauncher({
                 maxLength={80}
                 value={firstName}
                 onChange={(e) => setCustomFirstName(e.target.value)}
-                placeholder="Ton prénom"
+                placeholder={t("Ton prénom")}
                 className={`w-full ${inputClass}`}
               />
             </div>
@@ -405,7 +408,7 @@ export function CheckoutLauncher({
                 htmlFor={`checkout-email-${productCode}`}
                 className={`block text-xs font-medium ${labelClass}`}
               >
-                Email de réception *
+                {t("Email de réception *")}
               </label>
               <input
                 id={`checkout-email-${productCode}`}
@@ -440,7 +443,7 @@ export function CheckoutLauncher({
                 lastName: e.target.value,
               })
             }
-            placeholder="Ton nom de famille"
+            placeholder={t("Ton nom de famille")}
             className={`w-full ${inputClass}`}
           />
         </div>
@@ -451,7 +454,7 @@ export function CheckoutLauncher({
             htmlFor={`checkout-country-${productCode}`}
             className={`block text-xs font-medium ${labelClass}`}
           >
-            Pays *
+            {t("Pays *")}
           </label>
           <select
             id={`checkout-country-${productCode}`}
@@ -477,7 +480,7 @@ export function CheckoutLauncher({
             htmlFor={`checkout-phone-${productCode}`}
             className={`block text-xs font-medium ${labelClass}`}
           >
-            Téléphone (sans indicatif) *
+            {t("Téléphone (sans indicatif) *")}
           </label>
           <input
             id={`checkout-phone-${productCode}`}
@@ -511,7 +514,7 @@ export function CheckoutLauncher({
           role="alert"
           className={`text-sm ${isDark ? "text-[#D9805F]" : "text-[#B84A2E]"}`}
         >
-          {error}
+          {t(error)}
         </p>
       )}
 
@@ -530,9 +533,9 @@ export function CheckoutLauncher({
         <span>
           {isLoading
             ? mode === "test"
-              ? "Création de la commande test…"
-              : "Redirection sécurisée vers Chariow…"
-            : ctaLabel}
+              ? t("Création de la commande test…")
+              : t("Redirection sécurisée vers Chariow…")
+            : t(ctaLabel)}
         </span>
         {!isLoading && <span aria-hidden="true">→</span>}
       </motion.button>
@@ -542,11 +545,11 @@ export function CheckoutLauncher({
           isDark ? "text-[#F3EFE6]/60" : "text-[#1C1A17]/65"
         }`}
       >
-        {mode === "test"
+        {t(mode === "test"
           ? "Mode test : les informations client servent uniquement à vérifier le tunnel. Aucun paiement ni aucune livraison ne sont envoyés à Chariow."
           : mode === "live"
             ? "Paiement sécurisé via Chariow (Mobile Money & carte bancaire). L’accès est envoyé après confirmation du paiement."
-            : "Les actions commerciales sont désactivées dans cet environnement."}
+            : "Les actions commerciales sont désactivées dans cet environnement.")}
       </p>
       </form>
       )}
