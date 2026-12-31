@@ -11,7 +11,7 @@ export function FloatingAction({ href, label, targetId }: { href: string; label:
     if (!targetId) return;
     const target = document.getElementById(targetId);
     if (!target || typeof IntersectionObserver === "undefined") return;
-    const observer = new IntersectionObserver(([entry]) => setHidden(entry.isIntersecting));
+    const observer = new IntersectionObserver(([entry]) => { if (entry) setHidden(entry.isIntersecting); });
     observer.observe(target);
     return () => observer.disconnect();
   }, [targetId]);

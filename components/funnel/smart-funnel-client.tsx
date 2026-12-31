@@ -132,7 +132,7 @@ export function SmartFunnelClient() {
             {t("Question")} {step + 1} {t("sur")} 4 · {Math.round(progress)} %
           </p>
           <h1 className="font-serif text-[2rem] leading-[1.12] tracking-[-0.015em] text-[#1C1A17] sm:text-[2.75rem]">
-            {step === 0 && group ? t("Que veux-tu améliorer en priorité ?") : step === 1 && need ? locale === "en" ? EN_QUESTIONS[need] : GUIDED_BLOCKER_QUESTIONS[need] : t(QUESTION_PROMPTS[step])}
+            {step === 0 && group ? t("Que veux-tu améliorer en priorité ?") : step === 1 && need ? locale === "en" ? EN_QUESTIONS[need] : GUIDED_BLOCKER_QUESTIONS[need] : t(QUESTION_PROMPTS[step] ?? QUESTION_PROMPTS[0])}
           </h1>
           <p className="text-sm leading-relaxed text-[#1C1A17]/70">
             {step === 0 && t(group ? "Choisis la proposition qui te ressemble le plus." : "Choisis un domaine. Nous préciserons ton objectif ensuite.")}

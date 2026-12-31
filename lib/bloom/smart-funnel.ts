@@ -302,9 +302,10 @@ export function getOutcomeOptions(
   const allowed = new Set(blocker.outcomeIds.filter((id) => context.outcomeIds.includes(id)));
   const conditioned = config.outcomes.filter((outcome) => allowed.has(outcome.id));
   if (conditioned.length >= 2) return conditioned;
-  if (conditioned.length === 1) {
+  if (conditioned.length === 1 && conditioned[0]) {
+    const firstId = conditioned[0].id;
     const alternatives = config.outcomes.filter((outcome) =>
-      outcome.id !== conditioned[0].id && context.outcomeIds.includes(outcome.id));
+      outcome.id !== firstId && context.outcomeIds.includes(outcome.id));
     return [...conditioned, ...alternatives];
   }
   // Keep every path answerable when two independent filters do not overlap.
